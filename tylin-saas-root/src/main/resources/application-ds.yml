@@ -1,0 +1,96 @@
+# 开发环境配置
+server:
+  # 服务器的HTTP端口，默认为8080
+  port: 8080
+  servlet:
+    # 应用的访问路径
+    context-path: /
+  tomcat:
+    # tomcat的URI编码
+    uri-encoding: UTF-8
+    # 连接数满后的排队数，默认为100
+    accept-count: 1000
+    threads:
+      # tomcat最大线程数，默认为200
+      max: 800
+      # Tomcat启动初始化的线程数，默认值10
+      min-spare: 100
+spring:
+  datasource:
+    ds1:
+      url: jdbc:mysql://localhost:3306/erp?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
+      username: root
+      password: 1234
+      driver-class-name: com.mysql.cj.jdbc.Driver
+      hikari:
+        maximum-pool-size: 10
+        minimum-idle: 5
+        idle-timeout: 30000
+        max-lifetime: 1800000
+        connection-timeout: 30000
+
+    ds2:
+      url: jdbc:dm://localhost:5236/INTELLIGENT-COMMAND-SYSTEM
+      username: INTELLIGENT-COMMAND-SYSTEM
+      password: Ics@123456
+      driver-class-name: dm.jdbc.driver.DmDriver
+      hikari:
+        maximum-pool-size: 10
+        minimum-idle: 5
+        idle-timeout: 30000
+        max-lifetime: 1800000
+        connection-timeout: 30000
+
+mybatis-plus:
+  global-config:
+    db-config:
+      id-type: auto
+  configuration:
+    db-type: mysql
+    # 打印SQL语句
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  mapper-packages: com.tylin.saas.**.mapper
+
+app:
+  datasource:
+    active: ds1
+  http:
+    enabled: true
+    connectTimeout: 5000
+    readTimeout: 10000
+    connectionRequestTimeout: 2000
+    maxTotal: 200
+    maxPerRoute: 50
+    trustAllSsl: false
+
+  eventbus:
+    enabled: true
+    type: rabbitmq   # rabbitmq | kafka | rocketmq
+
+    rabbit:
+      exchange: tylin.event.exchange
+      queue: tylin.event.queue
+      routingKey: tylin.event.key
+
+    kafka:
+      topic: tylin.event.topic
+      consumerGroup: tylin-event-consumer
+      # consumerTopics: [tylin.event.topic.other]
+
+    rocket:
+      topic: tylin_event_topic
+      consumerGroup: tylin_event_consumer
+      producerGroup: tylin_event_producer
+        # tag: order
+
+# 日志配置
+logging:
+  level:
+    com.intelligent.system: info
+    org.springframework: warn
+    org.springframework.security: DEBUG
+    # MyBatis-Plus SQL日志
+    com.tylin.saas.system.mapper: debug
+    # MyBatis SQL日志
+    com.tylin.saas: debug 
+

@@ -1,0 +1,180 @@
+# 开发环境配置
+server:
+  # 服务器的HTTP端口，默认为8080
+  port: 8081
+  servlet:
+    # 应用的访问路径
+    context-path: /
+  tomcat:
+    # tomcat的URI编码
+    uri-encoding: UTF-8
+    # 连接数满后的排队数，默认为100
+    accept-count: 1000
+    threads:
+      # tomcat最大线程数，默认为200
+      max: 800
+      # Tomcat启动初始化的线程数，默认值10
+      min-spare: 100
+spring:
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/saas?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
+    username: root
+    password: root123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 5
+      idle-timeout: 30000
+      max-lifetime: 1800000
+      connection-timeout: 30000
+
+mybatis-plus:
+  configuration:
+    db-type: mysql
+    # 打印SQL语句
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+  mapper-packages: com.tylin.saas.**.mapper
+
+
+# Swagger 配置示例
+app:
+  snowflake:
+    workerId: 1
+    datacenterId: 1
+  doc:
+    # 是否启用 Swagger
+    enabled: true
+    # API 文档标题
+    title: "SAAS系统API文档"
+    # API 文档描述
+    description: "这是SAAS系统的API文档集合用于对接和调试"
+    # API 版本
+    version: "1.0.0"
+    # 联系人信息
+    contact-name: "Reagan"
+    contact-email: "reagan@163.com"
+    contact-url: ""
+    # 许可证信息
+    license: "Apache License 2.0"
+    license-url: "https://www.apache.org/licenses/LICENSE-2.0"
+    # 服务条款
+    terms-of-service-url: ""
+    # 扫描配置
+    base-package: "com.tylin"
+    path-mapping: "/"
+    # UI 配置
+    ui-enabled: true
+    ui-path: "/swagger-ui.html"
+    api-docs-path: "/v2/api-docs"
+  security:
+    # 放行路径配置（必填）
+    permit-all-paths:
+      - /api/public/**
+      - /swagger-ui/**
+      - /v3/api-docs/**
+      - /static/**
+      - /health
+      - /api/auth/login
+      - /actuator/**
+      - /upload/**
+    # 自定义用户服务类（可选）
+    # 如果配置了此属性，将使用自定义的UserDetailsService
+    # 如果不配置，将使用默认的UserDetailsService
+    user-service-class: com.tylin.saas.system.service.impl.UserDetailsServiceImpl
+    user:
+      name: admin
+      password: admin123
+      roles: ADMIN,USER
+  jwt:
+    enabled: true
+    secret: "mySecretKey123456789012345678901234567890123456789012345678901234567890"
+    expiration: 3600  # 1小时过期
+    refresh-expiration: 604800  # 7天过期（刷新token）
+  oss:
+    type: minio  # 选择OSS类型：aliyun, tencent, minio
+    # MinIO配置
+    minio:
+      endpoint: http://localhost:9000
+      access-key: 2AkszrYik8VJtYjY
+      secret-key: QsgujTnauYMhxpXO4ZE0u9vaCZs3YCUD
+      bucket-name: tylin-saas
+  scheduler:
+    enabled: false
+    powerjob:
+      enabled: true
+      # 支持多个服务器地址配置
+      server-address:
+        - "127.0.0.1:7700"      # 主服务器
+      app-name: "app-scheduler-app"
+      port: 27777
+      protocol: "HTTP"
+      max-result-length: 8192
+      tag: "app-worker"
+  elasticsearch:
+    # 是否启用 Elasticsearch
+    enabled: true
+    # Elasticsearch 集群节点地址列表
+    hosts:
+      - localhost:9200
+    # 连接超时时间（毫秒）
+    connect-timeout: 5000
+    # Socket 超时时间（毫秒）
+    socket-timeout: 60000
+    # 连接池最大连接数
+    max-conn-total: 100
+    # 每个路由的最大连接数
+    max-conn-per-route: 100
+    # 用户名（可选）
+    # username: elastic
+    # 密码（可选）
+    # password: password
+    # 是否启用 SSL
+    ssl-enabled: false
+    # SSL 证书路径（可选）
+    # ssl-certificate-path: /path/to/certificate.pem
+    # 是否启用请求日志
+    request-logging-enabled: false
+    # 是否启用响应日志
+    response-logging-enabled: false
+  log:
+    # 日志存储方式配置
+    storage:
+      # 存储方式：database（数据库）、elasticsearch（Elasticsearch）或 dual（双存储）
+      type: elasticsearch
+# SpringDoc OpenAPI 配置
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha
+    try-it-out-enabled: true
+    filter: true
+    display-request-duration: true
+    display-operation-id: true
+    default-models-expand-depth: 1
+    default-model-expand-depth: 1
+    doc-expansion: none
+    show-extensions: true
+    show-common-extensions: true
+    supported-submit-methods:
+      - get
+      - post
+      - put
+      - delete
+      - patch
+
+# 日志配置
+logging:
+  level:
+    org.springframework: warn
+    org.springframework.security: DEBUG
+    # MyBatis-Plus SQL日志
+    com.tylin.saas.system.mapper: debug
+    # MyBatis SQL日志
+    com.tylin.saas: debug
+
