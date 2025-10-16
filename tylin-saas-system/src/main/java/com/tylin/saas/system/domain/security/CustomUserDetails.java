@@ -1,10 +1,12 @@
 package com.tylin.saas.system.domain.security;
 
 import com.tylin.saas.system.domain.entity.User;
+import lombok.Getter;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
 
+import java.io.Serializable;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -12,10 +14,14 @@ import java.util.stream.Collectors;
 /**
  * Spring Security 用户详情实现
  */
-public class CustomUserDetails implements UserDetails {
+@Getter
+public class CustomUserDetails implements UserDetails, Serializable {
 
+    // 获取用户实体
     private final User user;
+    // 获取用户角色列表
     private final List<String> roles;
+    // 获取用户权限列表
     private final List<String> permissions;
 
     public CustomUserDetails(User user, List<String> roles, List<String> permissions) {
@@ -68,29 +74,6 @@ public class CustomUserDetails implements UserDetails {
         return user.getStatus() == 1; // 根据用户状态判断是否启用
     }
 
-    // 获取用户实体
-    public User getUser() {
-        return user;
-    }
 
-    // 获取用户ID
-    public Long getUserId() {
-        return user.getId();
-    }
-
-    // 获取用户真实姓名
-    public String getRealName() {
-        return user.getRealName();
-    }
-
-    // 获取用户邮箱
-    public String getEmail() {
-        return user.getEmail();
-    }
-
-    // 获取用户手机号
-    public String getPhone() {
-        return user.getPhone();
-    }
 }
 

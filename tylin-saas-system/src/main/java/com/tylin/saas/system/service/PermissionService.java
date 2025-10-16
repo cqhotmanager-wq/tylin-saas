@@ -117,4 +117,12 @@ public interface PermissionService extends IService<Permission> {
      * @return 权限列表
      */
     List<PermissionResult> getPermissionsByType(Integer type);
+
+    /**
+     * 获取用户的菜单权限树
+     *
+     * @param userId 用户ID
+     * @return 菜单权限树
+     */
+    List<PermissionResult> getUserMenuPermissions(Long userId);
 }

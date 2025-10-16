@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.tylin.common.constant.HttpStatus;
+import com.tylin.common.context.ApplicationContextHolder;
 import com.tylin.common.exception.ServiceException;
 import com.tylin.saas.system.domain.converter.PermissionConverter;
 import com.tylin.saas.system.domain.entity.Permission;
@@ -15,6 +16,7 @@ import com.tylin.saas.system.domain.result.permission.PermissionDetailResult;
 import com.tylin.saas.system.domain.result.permission.PermissionResult;
 import com.tylin.saas.system.mapper.PermissionMapper;
 import com.tylin.saas.system.service.PermissionService;
+import com.tylin.saas.system.service.UserService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -238,6 +240,31 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
         List<Permission> permissions = this.list(queryWrapper);
         
         return PermissionConverter.toResultList(permissions);
+    }
+
+    @Override
+    public List<PermissionResult> getUserMenuPermissions(Long userId) {
+        // 先获取用户的所有权限编码
+        UserService userService = ApplicationContextHolder.getBean(UserService.class);
+        List<String> userPermissions = userService.getUserPermissions(userId);
+        
+        if (userPermissions.isEmpty()) {
+            return List.of();
+        }
+        
+        // 根据权限编码查询权限信息，只查询菜单类型的权限
+        LambdaQueryWrapper<Permission> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.in(Permission::getPermCode, userPermissions)
+                .eq(Permission::getType, 1) // 1表示菜单类型
+                .orderByAsc(Permission::getSort);
+        
+        List<Permission> permissions = this.list(queryWrapper);
+        
+        // 转换为结果对象
+        List<PermissionResult> allResults = PermissionConverter.toResultList(permissions);
+        
+        // 构建树形结构
+        return buildPermissionTree(allResults, null);
     }
 
     /**
