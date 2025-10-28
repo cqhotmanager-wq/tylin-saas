@@ -18,10 +18,10 @@ import lombok.EqualsAndHashCode;
 public class AttachmentQueryParam extends AttachmentParam {
 
     @Schema(description = "创建时间开始", example = "2025-01-01 00:00:00")
-    private String createTimeStart;
+    private String createdAtStart;
 
     @Schema(description = "创建时间结束", example = "2025-01-31 23:59:59")
-    private String createTimeEnd;
+    private String createdAtEnd;
 
     @Schema(description = "文件大小最小值（字节）", example = "1024")
     private Long fileSizeMin;

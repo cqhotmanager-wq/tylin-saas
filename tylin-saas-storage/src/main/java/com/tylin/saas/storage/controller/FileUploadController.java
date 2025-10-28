@@ -2,8 +2,8 @@ package com.tylin.saas.storage.controller;
 
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.response.ApiResponse;
+import com.tylin.oss.config.OssProperties;
 import com.tylin.saas.sdk.log.annotation.OperationLog;
-import com.tylin.saas.storage.config.OssConfigProperties;
 import com.tylin.saas.storage.domain.param.attachment.FileUploadParam;
 import com.tylin.saas.storage.domain.result.attachment.FileUploadResult;
 import com.tylin.saas.storage.service.AttachmentService;
@@ -36,7 +36,7 @@ public class FileUploadController {
     private AttachmentService attachmentService;
 
     @Autowired
-    private OssConfigProperties ossConfigProperties;
+    private OssProperties ossProperties;
 
     @Operation(summary = "上传单个文件", description = "上传单个文件到存储服务")
     @PostMapping("/single/file")
@@ -56,8 +56,8 @@ public class FileUploadController {
             param.setBizType(bizType);
             param.setBizId(bizId);
             param.setIsPublic(isPublic);
-            param.setStorageProvider(ossConfigProperties.getStorageProvider());
-            param.setBucketName(ossConfigProperties.getBucketName());
+            param.setStorageProvider(ossProperties.getType());
+            param.setBucketName(ossProperties.getBucketName());
 
             FileUploadResult result = attachmentService.uploadFile(file, param);
             return ApiResponse.success(result);
@@ -84,8 +84,8 @@ public class FileUploadController {
             param.setBizType(bizType);
             param.setBizId(bizId);
             param.setIsPublic(isPublic);
-            param.setStorageProvider(ossConfigProperties.getStorageProvider());
-            param.setBucketName(ossConfigProperties.getBucketName());
+            param.setStorageProvider(ossProperties.getType());
+            param.setBucketName(ossProperties.getBucketName());
 
             FileUploadResult[] results = new FileUploadResult[files.length];
             for (int i = 0; i < files.length; i++) {
@@ -111,8 +111,8 @@ public class FileUploadController {
             param.setBizType("user_avatar");
             param.setBizId(userId);
             param.setIsPublic(1);
-            param.setStorageProvider(ossConfigProperties.getStorageProvider());
-            param.setBucketName(ossConfigProperties.getBucketName());
+            param.setStorageProvider(ossProperties.getType());
+            param.setBucketName(ossProperties.getBucketName());
 
             FileUploadResult result = attachmentService.uploadFile(file, param);
             return ApiResponse.success(result);
@@ -137,8 +137,8 @@ public class FileUploadController {
             param.setBizType(bizType);
             param.setBizId(bizId);
             param.setIsPublic(0); // 文档默认不公开
-            param.setStorageProvider(ossConfigProperties.getStorageProvider());
-            param.setBucketName(ossConfigProperties.getBucketName());
+            param.setStorageProvider(ossProperties.getType());
+            param.setBucketName(ossProperties.getBucketName());
 
             FileUploadResult result = attachmentService.uploadFile(file, param);
             return ApiResponse.success(result);

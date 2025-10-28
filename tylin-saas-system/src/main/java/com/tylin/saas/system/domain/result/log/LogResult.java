@@ -123,5 +123,5 @@ public class LogResult {
      * 创建时间
      */
     @Schema(description = "创建时间", example = "2025-01-27T10:30:00")
-    private LocalDateTime createTime;
+    private LocalDateTime createdAt;
 }

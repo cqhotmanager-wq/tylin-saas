@@ -151,15 +151,15 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         if (param.getStatus() != null) {
             queryWrapper.eq(Role::getStatus, param.getStatus());
         }
-        if (StringUtils.hasText(param.getCreateTimeStart())) {
-            queryWrapper.ge(Role::getCreateTime, param.getCreateTimeStart());
+        if (StringUtils.hasText(param.getCreatedAtStart())) {
+            queryWrapper.ge(Role::getCreatedAt, param.getCreatedAtStart());
         }
-        if (StringUtils.hasText(param.getCreateTimeEnd())) {
-            queryWrapper.le(Role::getCreateTime, param.getCreateTimeEnd());
+        if (StringUtils.hasText(param.getCreatedAtEnd())) {
+            queryWrapper.le(Role::getCreatedAt, param.getCreatedAtEnd());
         }
         
         // 按创建时间倒序排列
-        queryWrapper.orderByDesc(Role::getCreateTime);
+        queryWrapper.orderByDesc(Role::getCreatedAt);
         
         // 分页查询
         Page<Role> page = new Page<>(pageNum, pageSize);

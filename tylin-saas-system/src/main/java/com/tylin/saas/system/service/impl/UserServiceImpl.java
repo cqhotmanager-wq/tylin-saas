@@ -95,7 +95,7 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         user.setStatus(1);
 
         // 设置逻辑删除默认值
-        user.setIsDeleted(0);
+        user.setDeleted(0);
 
         // 设置部门ID（如果未选择部门，默认为0）
         if (param.getDepartmentId() == null) {
@@ -207,15 +207,15 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         if (param.getStatus() != null) {
             queryWrapper.eq(User::getStatus, param.getStatus());
         }
-        if (StringUtils.hasText(param.getCreateTimeStart())) {
-            queryWrapper.ge(User::getCreateTime, param.getCreateTimeStart());
+        if (StringUtils.hasText(param.getCreatedAtStart())) {
+            queryWrapper.ge(User::getCreatedAt, param.getCreatedAtStart());
         }
-        if (StringUtils.hasText(param.getCreateTimeEnd())) {
-            queryWrapper.le(User::getCreateTime, param.getCreateTimeEnd());
+        if (StringUtils.hasText(param.getCreatedAtEnd())) {
+            queryWrapper.le(User::getCreatedAt, param.getCreatedAtEnd());
         }
 
         // 按创建时间倒序排列
-        queryWrapper.orderByDesc(User::getCreateTime);
+        queryWrapper.orderByDesc(User::getCreatedAt);
 
         // 分页查询
         Page<User> page = new Page<>(pageNum, pageSize);

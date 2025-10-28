@@ -148,15 +148,15 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
         if (param.getParentId() != null) {
             queryWrapper.eq(Permission::getParentId, param.getParentId());
         }
-        if (StringUtils.hasText(param.getCreateTimeStart())) {
-            queryWrapper.ge(Permission::getCreateTime, param.getCreateTimeStart());
+        if (StringUtils.hasText(param.getCreatedAtStart())) {
+            queryWrapper.ge(Permission::getCreatedAt, param.getCreatedAtStart());
         }
-        if (StringUtils.hasText(param.getCreateTimeEnd())) {
-            queryWrapper.le(Permission::getCreateTime, param.getCreateTimeEnd());
+        if (StringUtils.hasText(param.getCreatedAtEnd())) {
+            queryWrapper.le(Permission::getCreatedAt, param.getCreatedAtEnd());
         }
         
         // 按排序号和创建时间排序
-        queryWrapper.orderByAsc(Permission::getSort).orderByDesc(Permission::getCreateTime);
+        queryWrapper.orderByAsc(Permission::getSort).orderByDesc(Permission::getCreatedAt);
         
         // 分页查询
         Page<Permission> page = new Page<>(pageNum, pageSize);

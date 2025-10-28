@@ -37,8 +37,8 @@ public class UserResult implements Serializable {
     private Long departmentId;
 
     @Schema(description = "创建时间", example = "2024-01-01 10:00:00")
-    private LocalDateTime createTime;
+    private LocalDateTime createdAt;
 
     @Schema(description = "更新时间", example = "2024-01-01 10:00:00")
-    private LocalDateTime updateTime;
+    private LocalDateTime updatedAt;
 }

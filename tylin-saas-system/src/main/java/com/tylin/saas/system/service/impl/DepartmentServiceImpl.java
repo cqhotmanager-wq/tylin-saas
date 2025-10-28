@@ -140,16 +140,16 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
         if (param.getStatus() != null) {
             queryWrapper.eq(Department::getStatus, param.getStatus());
         }
-        if (StringUtils.hasText(param.getCreateTimeStart())) {
-            queryWrapper.ge(Department::getCreateTime, param.getCreateTimeStart());
+        if (StringUtils.hasText(param.getCreatedAtStart())) {
+            queryWrapper.ge(Department::getCreatedAt, param.getCreatedAtStart());
         }
-        if (StringUtils.hasText(param.getCreateTimeEnd())) {
-            queryWrapper.le(Department::getCreateTime, param.getCreateTimeEnd());
+        if (StringUtils.hasText(param.getCreatedAtEnd())) {
+            queryWrapper.le(Department::getCreatedAt, param.getCreatedAtEnd());
         }
 
         // 按排序和创建时间排序
         queryWrapper.orderByAsc(Department::getSortOrder)
-                   .orderByDesc(Department::getCreateTime);
+                   .orderByDesc(Department::getCreatedAt);
 
         // 分页查询
         Page<Department> page = new Page<>(pageNum, pageSize);
@@ -174,7 +174,7 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
         LambdaQueryWrapper<Department> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Department::getStatus, 1)
                    .orderByAsc(Department::getSortOrder)
-                   .orderByAsc(Department::getCreateTime);
+                   .orderByAsc(Department::getCreatedAt);
         
         List<Department> allDepartments = this.list(queryWrapper);
         

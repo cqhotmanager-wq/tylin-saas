@@ -10,10 +10,10 @@ import java.time.LocalDateTime;
 
 /**
  * 系统日志实体类
- * 
+ *
  * <p>用于记录系统中的各种操作日志，包括用户操作、系统事件、访问记录和错误信息等。
  * 通过AOP切面自动记录带有@OperationLog注解的方法执行情况。</p>
- * 
+ *
  * <p>主要功能：</p>
  * <ul>
  *   <li>记录用户操作行为，包括增删改查等操作</li>
@@ -21,19 +21,19 @@ import java.time.LocalDateTime;
  *   <li>记录API访问情况和性能数据</li>
  *   <li>提供审计追踪和问题排查能力</li>
  * </ul>
- * 
+ *
  * <p>使用示例：</p>
  * <pre>{@code
  * @OperationLog(
  *     module = "用户管理",
- *     operation = "CREATE", 
+ *     operation = "CREATE",
  *     description = "创建新用户"
  * )
  * public User createUser(@RequestBody User user) {
  *     return userService.createUser(user);
  * }
  * }</pre>
- * 
+ *
  * @author reagan
  * @since 2025-01-27
  */
@@ -47,7 +47,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * 日志类型
-     * 
+     *
      * <p>标识日志的分类，用于区分不同类型的日志记录：</p>
      * <ul>
      *   <li>OPERATION - 操作日志：记录用户的具体操作行为</li>
@@ -61,7 +61,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * 模块名称
-     * 
+     *
      * <p>标识操作所属的业务模块，如：用户管理、角色管理、权限管理等。
      * 便于按模块进行日志分类和查询。</p>
      */
@@ -70,7 +70,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * 操作类型
-     * 
+     *
      * <p>标识具体的操作类型，常用的操作类型包括：</p>
      * <ul>
      *   <li>CREATE - 创建操作</li>
@@ -86,7 +86,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * 操作描述
-     * 
+     *
      * <p>对操作内容的详细描述，提供更直观的操作说明。
      * 可以包含操作的具体内容、影响范围等信息。</p>
      */
@@ -95,7 +95,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * HTTP请求方法
-     * 
+     *
      * <p>记录HTTP请求的方法类型，如：GET、POST、PUT、DELETE等。
      * 用于分析API使用情况和请求模式。</p>
      */
@@ -104,7 +104,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * 请求URL
-     * 
+     *
      * <p>记录完整的请求URL地址，包括路径和查询参数。
      * 用于追踪具体的API调用和页面访问。</p>
      */
@@ -113,7 +113,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * 请求参数
-     * 
+     *
      * <p>记录请求的参数信息，通常以JSON格式存储。
      * 包含请求体参数、查询参数等，便于问题排查和数据审计。</p>
      */
@@ -122,7 +122,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * 客户端IP地址
-     * 
+     *
      * <p>记录发起请求的客户端IP地址，支持多种代理情况下的真实IP获取。
      * 用于安全审计和访问分析。</p>
      */
@@ -131,7 +131,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * 用户代理信息
-     * 
+     *
      * <p>记录客户端的User-Agent信息，包含浏览器类型、版本、操作系统等信息。
      * 用于分析客户端环境和访问模式。</p>
      */
@@ -140,7 +140,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * 执行时间
-     * 
+     *
      * <p>记录操作执行所消耗的时间，单位为毫秒。
      * 用于性能分析和优化，识别慢操作。</p>
      */
@@ -149,7 +149,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * 操作状态
-     * 
+     *
      * <p>标识操作执行的结果状态：</p>
      * <ul>
      *   <li>SUCCESS - 操作成功</li>
@@ -161,7 +161,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * 错误信息
-     * 
+     *
      * <p>当操作失败时，记录具体的错误信息。
      * 包含异常类型、错误描述等，便于问题定位和解决。</p>
      */
@@ -170,7 +170,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * 操作用户ID
-     * 
+     *
      * <p>记录执行操作的用户ID，用于用户行为追踪和审计。
      * 从Spring Security上下文中自动获取。</p>
      */
@@ -179,7 +179,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * 操作用户名
-     * 
+     *
      * <p>记录执行操作的用户名，便于日志查看和用户行为分析。
      * 从Spring Security上下文中自动获取。</p>
      */
@@ -188,7 +188,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * 类名
-     * 
+     *
      * <p>记录执行操作的Java类名，用于代码级别的操作追踪。
      * 通过反射自动获取。</p>
      */
@@ -197,7 +197,7 @@ public class Log extends BaseNotUpdateDeleteEntity {
 
     /**
      * 方法名
-     * 
+     *
      * <p>记录执行操作的Java方法名，用于方法级别的操作追踪。
      * 通过反射自动获取。</p>
      */

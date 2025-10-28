@@ -13,8 +13,8 @@
         <!-- TYLIN SAAS SDK -->
     <dependency>
         <groupId>com.tylin.log.sdk</groupId>
-      <artifactId>tylin-saas-log-sdk</artifactId>
-      <version>1.0-SNAPSHOT</version>
+        <artifactId>tylin-saas-log-database</artifactId>
+        <version>1.0-SNAPSHOT</version>
     </dependency>
 
         <!-- OSS存储依赖 -->

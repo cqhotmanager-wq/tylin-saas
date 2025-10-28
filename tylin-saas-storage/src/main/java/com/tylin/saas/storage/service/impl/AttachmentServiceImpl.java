@@ -89,8 +89,8 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
             attachment.setBizType(param.getBizType());
             attachment.setBizId(param.getBizId());
             attachment.setIsPublic(param.getIsPublic() != null ? param.getIsPublic() : 1);
-            attachment.setIsDeleted(0);
-            attachment.setCreateTime(LocalDateTime.now());
+            attachment.setDeleted(0);
+            attachment.setCreatedAt(LocalDateTime.now());
 
             // 保存附件记录
             this.save(attachment);
@@ -140,11 +140,8 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
         try {
             // 从 OSS 中删除文件
             if (StringUtils.hasText(attachment.getObjectKey())) {
-                boolean deleted = ossUtil.deleteFile(attachment.getObjectKey());
-                if (!deleted) {
-                    // 如果 OSS 删除失败，记录日志但不影响数据库删除
-                    System.err.println("OSS 文件删除失败: " + attachment.getObjectKey());
-                }
+                ossUtil.deleteFile(attachment.getObjectKey());
+
             }
         } catch (Exception e) {
             // 如果 OSS 删除失败，记录日志但不影响数据库删除
@@ -191,11 +188,11 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
         if (param.getIsPublic() != null) {
             queryWrapper.eq(Attachment::getIsPublic, param.getIsPublic());
         }
-        if (StringUtils.hasText(param.getCreateTimeStart())) {
-            queryWrapper.ge(Attachment::getCreateTime, param.getCreateTimeStart());
+        if (StringUtils.hasText(param.getCreatedAtStart())) {
+            queryWrapper.ge(Attachment::getCreatedAt, param.getCreatedAtStart());
         }
-        if (StringUtils.hasText(param.getCreateTimeEnd())) {
-            queryWrapper.le(Attachment::getCreateTime, param.getCreateTimeEnd());
+        if (StringUtils.hasText(param.getCreatedAtEnd())) {
+            queryWrapper.le(Attachment::getCreatedAt, param.getCreatedAtEnd());
         }
         if (param.getFileSizeMin() != null) {
             queryWrapper.ge(Attachment::getFileSize, param.getFileSizeMin());
@@ -205,7 +202,7 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
         }
 
         // 按创建时间倒序排列
-        queryWrapper.orderByDesc(Attachment::getCreateTime);
+        queryWrapper.orderByDesc(Attachment::getCreatedAt);
 
         // 分页查询
         Page<Attachment> page = new Page<>(pageNum, pageSize);
@@ -241,7 +238,7 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
         LambdaQueryWrapper<Attachment> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.eq(Attachment::getBizType, bizType)
                 .eq(Attachment::getBizId, bizId)
-                .orderByDesc(Attachment::getCreateTime);
+                .orderByDesc(Attachment::getCreatedAt);
 
         List<Attachment> attachments = this.list(queryWrapper);
         return AttachmentConverter.toResultList(attachments);
@@ -268,10 +265,7 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
         for (Attachment attachment : attachments) {
             try {
                 if (StringUtils.hasText(attachment.getObjectKey())) {
-                    boolean deleted = ossUtil.deleteFile(attachment.getObjectKey());
-                    if (!deleted) {
-                        System.err.println("OSS 文件删除失败: " + attachment.getObjectKey());
-                    }
+                    ossUtil.deleteFile(attachment.getObjectKey());
                 }
             } catch (Exception e) {
                 System.err.println("OSS 文件删除异常: " + e.getMessage());

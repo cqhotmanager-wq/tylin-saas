@@ -23,5 +23,10 @@
             <artifactId>tylin-saas-storage</artifactId>
             <version>${tylin.saas.version}</version>
         </dependency>
+        <dependency>
+            <groupId>com.tylin.scheduled</groupId>
+            <artifactId>tylin-saas-scheduled</artifactId>
+            <version>${tylin.saas.version}</version>
+        </dependency>
     </dependencies>
 </project>

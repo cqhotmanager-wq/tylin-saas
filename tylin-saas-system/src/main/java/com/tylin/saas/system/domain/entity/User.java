@@ -63,9 +63,5 @@ public class User extends BaseEntity {
     @TableField("department_id")
     private Long departmentId;
 
-    @Schema(description = "逻辑删除（0:未删除，1:已删除）")
-    @TableField("is_deleted")
-    @TableLogic
-    private Integer isDeleted;
 
 }

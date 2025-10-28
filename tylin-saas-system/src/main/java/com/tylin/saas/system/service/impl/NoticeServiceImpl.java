@@ -174,15 +174,15 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
         if (param.getStatus() != null) {
             queryWrapper.eq(Notice::getStatus, param.getStatus());
         }
-        if (StringUtils.hasText(param.getCreateTimeStart())) {
-            queryWrapper.ge(Notice::getCreateTime, param.getCreateTimeStart());
+        if (StringUtils.hasText(param.getCreatedAtStart())) {
+            queryWrapper.ge(Notice::getCreatedAt, param.getCreatedAtStart());
         }
-        if (StringUtils.hasText(param.getCreateTimeEnd())) {
-            queryWrapper.le(Notice::getCreateTime, param.getCreateTimeEnd());
+        if (StringUtils.hasText(param.getCreatedAtEnd())) {
+            queryWrapper.le(Notice::getCreatedAt, param.getCreatedAtEnd());
         }
 
         // 按创建时间倒序排列
-        queryWrapper.orderByDesc(Notice::getCreateTime);
+        queryWrapper.orderByDesc(Notice::getCreatedAt);
 
         // 分页查询
         Page<Notice> page = new Page<>(pageNum, pageSize);
@@ -241,7 +241,7 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
         LambdaQueryWrapper<Notice> queryWrapper = new LambdaQueryWrapper<>();
         queryWrapper.in(Notice::getId, noticeIds)
                 .ne(Notice::getStatus, 2) // 排除已删除的公告
-                .orderByDesc(Notice::getCreateTime);
+                .orderByDesc(Notice::getCreatedAt);
 
         // 分页查询
         Page<Notice> page = new Page<>(pageNum, pageSize);

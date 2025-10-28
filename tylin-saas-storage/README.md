@@ -43,8 +43,8 @@ CREATE TABLE `sys_attachment` (
   `biz_id` bigint DEFAULT NULL COMMENT '业务主键ID（对应业务表ID）',
   `is_public` tinyint(1) DEFAULT '1' COMMENT '是否公开可访问：1是，0否',
   `is_delete` tinyint(1) DEFAULT '1' COMMENT '状态：1已删除，0有效',
-  `create_by` varchar(20) DEFAULT NULL COMMENT '创建人ID',
-  `create_time` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  `created_by` varchar(20) DEFAULT NULL COMMENT '创建人ID',
+  `created_at` datetime DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   PRIMARY KEY (`id`),
   KEY `idx_biz` (`biz_type`,`biz_id`),
   KEY `idx_storage_provider` (`storage_provider`)

@@ -57,12 +57,12 @@ public class AttachmentResult implements Serializable {
     private Integer isPublic;
 
     @Schema(description = "创建人ID", example = "admin")
-    private String createBy;
+    private String createdBy;
 
     @Schema(description = "创建时间", example = "2025-01-27 10:00:00")
-    private LocalDateTime createTime;
+    private LocalDateTime createdAt;
 
     @Schema(description = "更新时间", example = "2025-01-27 10:00:00")
-    private LocalDateTime updateTime;
+    private LocalDateTime updatedAt;
 
 }

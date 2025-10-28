@@ -22,7 +22,7 @@ public class LogResult {
      * 日志ID
      */
     @Schema(description = "日志ID", example = "1")
-    private Long id;
+    private Object id;
 
     /**
      * 日志类型
@@ -125,5 +125,5 @@ public class LogResult {
      */
     @Schema(description = "创建时间", example = "2025-01-27 10:30:00")
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime createTime;
+    private LocalDateTime CreatedAt;
 }

@@ -27,8 +27,8 @@ public class DepartmentQueryParam implements Serializable {
     private Integer status;
 
     @Schema(description = "创建时间开始", example = "2024-01-01 00:00:00")
-    private String createTimeStart;
+    private String createdAtStart;
 
     @Schema(description = "创建时间结束", example = "2024-12-31 23:59:59")
-    private String createTimeEnd;
+    private String createdAtEnd;
 }

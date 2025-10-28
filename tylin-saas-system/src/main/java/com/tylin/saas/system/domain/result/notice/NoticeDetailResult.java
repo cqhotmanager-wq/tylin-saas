@@ -15,11 +15,11 @@ public class NoticeDetailResult extends NoticeResult {
     private Integer receiverCount;
 
     @Schema(description = "创建人", example = "admin")
-    private String createBy;
+    private String createdBy;
 
     @Schema(description = "更新人", example = "admin")
-    private String updateBy;
+    private String updatedBy;
 
     @Schema(description = "逻辑删除标记：0-未删除,1-已删除", example = "0")
-    private Integer isDeleted;
+    private Integer Deleted;
 }

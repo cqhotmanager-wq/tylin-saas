@@ -69,8 +69,8 @@ public class CodeGenerator {
                             .naming(NamingStrategy.underline_to_camel) // 数据库表字段映射到实体的命名策略
                             .columnNaming(NamingStrategy.underline_to_camel)
                             .idType(IdType.AUTO) // 主键策略
-                            .addTableFills(new Column("create_time", FieldFill.INSERT)) // 自动填充配置
-                            .addTableFills(new Column("update_time", FieldFill.INSERT_UPDATE))
+                            .addTableFills(new Column("created_at", FieldFill.INSERT)) // 自动填充配置
+                            .addTableFills(new Column("updated_at", FieldFill.INSERT_UPDATE))
                             .logicDeleteColumnName("is_deleted") // 逻辑删除字段名
                             .versionColumnName("version") // 乐观锁字段名（如果有）
                             

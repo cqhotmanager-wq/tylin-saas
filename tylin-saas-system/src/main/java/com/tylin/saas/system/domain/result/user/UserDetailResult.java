@@ -27,8 +27,8 @@ public class UserDetailResult extends UserResult {
     private String deptName;
 
     @Schema(description = "创建人", example = "admin")
-    private String createBy;
+    private String createdBy;
 
     @Schema(description = "更新人", example = "admin")
-    private String updateBy;
+    private String updatedBy;
 }

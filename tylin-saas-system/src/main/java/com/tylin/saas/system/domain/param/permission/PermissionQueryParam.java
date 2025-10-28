@@ -23,8 +23,8 @@ public class PermissionQueryParam {
     private Long parentId;
 
     @Schema(description = "创建时间开始", example = "2024-01-01")
-    private String createTimeStart;
+    private String createdAtStart;
 
     @Schema(description = "创建时间结束", example = "2024-12-31")
-    private String createTimeEnd;
+    private String createdAtEnd;
 }

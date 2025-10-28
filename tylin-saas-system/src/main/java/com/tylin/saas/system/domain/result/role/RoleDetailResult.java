@@ -16,10 +16,10 @@ public class RoleDetailResult extends RoleResult {
     private List<PermissionSimpleResult> permissions;
 
     @Schema(description = "创建人", example = "admin")
-    private String createBy;
+    private String createdBy;
 
     @Schema(description = "更新人", example = "admin")
-    private String updateBy;
+    private String updatedBy;
 
     @Schema(description = "用户数量", example = "10")
     private Integer userCount;

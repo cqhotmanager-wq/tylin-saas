@@ -7,6 +7,8 @@ import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
 import java.io.Serializable;
 import java.time.LocalDateTime;
+
+import com.tylin.data.entity.BaseNotUpdateDeleteEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -23,13 +25,9 @@ import lombok.Setter;
 @Setter
 @TableName("sys_user_role")
 @Schema(description = "用户角色关联表")
-public class UserRole implements Serializable {
+public class UserRole extends BaseNotUpdateDeleteEntity {
 
     private static final long serialVersionUID = 1L;
-
-    @Schema(description = "主键ID")
-    @TableId(value = "id", type = IdType.INPUT)
-    private Long id;
 
     @Schema(description = "用户ID")
     @TableField("user_id")
@@ -39,11 +37,4 @@ public class UserRole implements Serializable {
     @TableField("role_id")
     private Long roleId;
 
-    @Schema(description = "分配人ID")
-    @TableField("create_by")
-    private Long createBy;
-
-    @Schema(description = "分配时间")
-    @TableField(value = "create_time", fill = FieldFill.INSERT)
-    private LocalDateTime createTime;
 }

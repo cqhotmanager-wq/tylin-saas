@@ -11,6 +11,7 @@
     <module>tylin-code-generator</module>
     <module>tylin-saas-storage</module>
     <module>tylin-saas-sdk</module>
+    <module>tylin-saas-scheduled</module>
   </modules>
 
   <properties>
@@ -23,7 +24,7 @@
     <maven.compiler.encoding>UTF-8</maven.compiler.encoding>
     <java.version>11</java.version>
     <spring.boot.version>2.7.2</spring.boot.version>
-    <maven.plugin.version>3.8.1</maven.plugin.version>
+    <maven.plugin.version>3.10.1</maven.plugin.version>
     <maven.install.plugin.version>2.5.2</maven.install.plugin.version>
     <logback.version>1.2.13</logback.version>
   </properties>
@@ -119,17 +120,6 @@
       <version>1.0-SNAPSHOT</version>
     </dependency>
 
-    <dependency>
-      <groupId>com.tylin.scheduler</groupId>
-      <artifactId>tylin-scheduler-starter</artifactId>
-      <version>1.0-SNAPSHOT</version>
-    </dependency>
-
-    <dependency>
-      <groupId>com.tylin.redis</groupId>
-      <artifactId>tylin-redis-starter</artifactId>
-      <version>1.0-SNAPSHOT</version>
-    </dependency>
 
     <!-- MapStruct 对象映射 -->
     <dependency>
@@ -151,11 +141,18 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.1</version>
+        <version>${maven.plugin.version}</version>
         <configuration>
           <source>${java.version}</source>
           <target>${java.version}</target>
           <encoding>${project.build.sourceEncoding}</encoding>
+          <annotationProcessorPaths>
+            <path>
+              <groupId>org.projectlombok</groupId>
+              <artifactId>lombok</artifactId>
+              <version>1.18.22</version>
+            </path>
+          </annotationProcessorPaths>
         </configuration>
       </plugin>
     </plugins>

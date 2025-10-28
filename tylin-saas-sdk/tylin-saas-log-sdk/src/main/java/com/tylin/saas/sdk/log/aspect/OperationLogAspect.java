@@ -3,7 +3,7 @@ package com.tylin.saas.sdk.log.aspect;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tylin.saas.sdk.log.annotation.OperationLog;
 import com.tylin.saas.sdk.log.domain.Log;
-import com.tylin.saas.sdk.log.service.UnifiedLogService;
+import com.tylin.saas.sdk.log.service.LogService;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
@@ -44,7 +44,7 @@ import java.time.LocalDateTime;
 public class OperationLogAspect {
 
     @Autowired
-    private UnifiedLogService unifiedLogService;
+    private LogService logService;
 
     @Autowired
     private ObjectMapper objectMapper;
@@ -71,7 +71,7 @@ public class OperationLogAspect {
         logEntity.setDescription(operationLog.description());
         logEntity.setClassName(className);
         logEntity.setMethodName(methodName);
-        logEntity.setCreateTime(LocalDateTime.now());
+        logEntity.setCreatedAt(LocalDateTime.now());
         
         // 设置请求信息
         if (request != null) {
@@ -139,7 +139,7 @@ public class OperationLogAspect {
             
             // 异步保存日志
             try {
-                unifiedLogService.saveOperationLog(logEntity);
+                logService.saveOperationLog(logEntity);
             } catch (Exception e) {
                 log.error("保存操作日志失败", e);
             }

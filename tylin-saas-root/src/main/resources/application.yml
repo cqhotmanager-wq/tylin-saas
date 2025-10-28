@@ -19,6 +19,7 @@ spring:
   jackson:
     time-zone: Asia/Shanghai
     date-format: yyyy-MM-dd HH:mm:ss
+
   datasource:
     url: jdbc:mysql://127.0.0.1:3306/saas?useUnicode=true&characterEncoding=utf8&serverTimezone=UTC
     username: root
@@ -45,8 +46,6 @@ app:
     workerId: 1
     datacenterId: 1
   doc:
-    # 是否启用 Swagger
-    enabled: true
     # API 文档标题
     title: "SAAS系统API文档"
     # API 文档描述
@@ -77,7 +76,7 @@ app:
       - /v3/api-docs/**
       - /static/**
       - /health
-      - /api/auth/login
+      - /auth/login
       - /actuator/**
       - /upload/**
     # 自定义用户服务类（可选）
@@ -89,7 +88,6 @@ app:
       password: admin123
       roles: ADMIN,USER
   jwt:
-    enabled: true
     secret: "mySecretKey123456789012345678901234567890123456789012345678901234567890"
     expiration: 3600  # 1小时过期
     refresh-expiration: 604800  # 7天过期（刷新token）
@@ -102,9 +100,8 @@ app:
       secret-key: QsgujTnauYMhxpXO4ZE0u9vaCZs3YCUD
       bucket-name: tylin-saas
   scheduler:
-    enabled: false
     powerjob:
-      enabled: true
+      enabled: false
       # 支持多个服务器地址配置
       server-address:
         - "127.0.0.1:7700"      # 主服务器
@@ -113,37 +110,28 @@ app:
       protocol: "HTTP"
       max-result-length: 8192
       tag: "app-worker"
-  elasticsearch:
-    # 是否启用 Elasticsearch
-    enabled: true
-    # Elasticsearch 集群节点地址列表
-    hosts:
-      - localhost:9200
-    # 连接超时时间（毫秒）
-    connect-timeout: 5000
-    # Socket 超时时间（毫秒）
-    socket-timeout: 60000
-    # 连接池最大连接数
-    max-conn-total: 100
-    # 每个路由的最大连接数
-    max-conn-per-route: 100
-    # 用户名（可选）
-    # username: elastic
-    # 密码（可选）
-    # password: password
-    # 是否启用 SSL
-    ssl-enabled: false
-    # SSL 证书路径（可选）
-    # ssl-certificate-path: /path/to/certificate.pem
-    # 是否启用请求日志
-    request-logging-enabled: false
-    # 是否启用响应日志
-    response-logging-enabled: false
+    simple-task:
+      # 是否启用简单定时任务
+      enabled: false
+      # 线程池大小
+      thread-pool-size: 5
+      # 线程名称前缀
+      thread-name-prefix: tylin-saas-scheduler-
+      # 等待任务完成关闭
+      wait-for-tasks-to-complete-on-shutdown: true
+      # 等待终止时间（秒）
+      await-termination-seconds: 30
+      # 是否允许核心线程超时
+      allow-core-thread-time-out: true
+      # 核心线程超时时间（秒）
+      core-thread-time-out: 60
   log:
     # 日志存储方式配置
     storage:
       # 存储方式：database（数据库）、elasticsearch（Elasticsearch）或 dual（双存储）
-      type: elasticsearch
+      type: database
+
+
 # SpringDoc OpenAPI 配置
 springdoc:
   api-docs:
@@ -177,4 +165,5 @@ logging:
     com.tylin.saas.system.mapper: debug
     # MyBatis SQL日志
     com.tylin.saas: debug
+    com.tylin.scheduler: DEBUG
 

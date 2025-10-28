@@ -6,15 +6,15 @@ import com.tylin.common.response.ApiResponse;
 import com.tylin.saas.sdk.log.annotation.OperationLog;
 import com.tylin.saas.sdk.log.domain.param.LogQueryParam;
 import com.tylin.saas.sdk.log.domain.result.LogResult;
-import com.tylin.saas.sdk.log.service.UnifiedLogService;
+import com.tylin.saas.sdk.log.service.LogService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import javax.annotation.Resource;
 import javax.validation.constraints.NotNull;
 
 /**
@@ -31,8 +31,8 @@ import javax.validation.constraints.NotNull;
 @Validated
 public class LogController {
 
-    @Autowired
-    private UnifiedLogService unifiedLogService;
+    @Resource
+    private LogService logService;
 
     /**
      * 分页查询日志
@@ -51,7 +51,7 @@ public class LogController {
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "页大小", example = "10") @RequestParam(defaultValue = "10") Integer pageSize) {
         try {
-            IPage<LogResult> result = unifiedLogService.getLogPage(param, pageNum, pageSize);
+            IPage<LogResult> result = logService.getLogPage(param, pageNum, pageSize);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());
@@ -72,7 +72,7 @@ public class LogController {
             @Parameter(description = "日志ID", required = true)
             @PathVariable @NotNull(message = "日志ID不能为空") Long id) {
         try {
-            LogResult result = unifiedLogService.getLogDetail(id);
+            LogResult result = logService.getLogDetail(id);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());
@@ -92,7 +92,7 @@ public class LogController {
             @Parameter(description = "日志ID", required = true)
             @PathVariable @NotNull(message = "日志ID不能为空") Long id) {
         try {
-            Boolean result = unifiedLogService.deleteLog(id);
+            Boolean result = logService.deleteLog(id);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());
@@ -110,7 +110,7 @@ public class LogController {
     @OperationLog(module = "系统日志管理", operation = "批量删除日志", description = "根据日志ID列表批量删除日志")
     public ApiResponse<Boolean> deleteLogs(@RequestBody Long[] ids) {
         try {
-            Boolean result = unifiedLogService.deleteLogs(ids);
+            Boolean result = logService.deleteLogs(ids);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());
@@ -130,7 +130,7 @@ public class LogController {
             @Parameter(description = "保留天数", example = "30")
             @PathVariable @NotNull(message = "保留天数不能为空") Integer days) {
         try {
-            Boolean result = unifiedLogService.cleanExpiredLogs(days);
+            Boolean result = logService.cleanExpiredLogs(days);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());
@@ -147,7 +147,7 @@ public class LogController {
     @PreAuthorize("hasAuthority('log:view')")
     public ApiResponse<String> getCurrentStorageType() {
         try {
-            String storageType = unifiedLogService.getCurrentStorageType();
+            String storageType = logService.getCurrentStorageType();
             return ApiResponse.success(storageType);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());

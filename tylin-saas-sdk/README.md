@@ -1,67 +1,116 @@
-# TYLIN SAAS SDK
-
-## 概述
-
-TYLIN SAAS SDK 是一个基于 Spring Boot 的通用功能 SDK 集合，提供各种通用功能的模块化实现。
+# 日志SDK模块架构说明
 
 ## 模块结构
 
-### 1. tylin-saas-log-sdk
-操作日志功能 SDK，提供：
-- 自动操作日志记录
-- 多存储支持（数据库、Elasticsearch、双存储）
-- 高性能异步处理
-- 丰富的查询和分析功能
+### 1. tylin-saas-log-sdk (基础日志包)
+**功能**: 提供统一的日志接口和通用组件
+- **LogService**: 统一的日志服务接口
+- **OperationLog**: 操作日志注解
+- **OperationLogAspect**: 操作日志切面
+- **Log**: 通用日志实体类
+- **LogQueryParam**: 日志查询参数
+- **LogResult**: 日志查询结果
+- **LogSdkAutoConfiguration**: 基础自动配置
 
-## 快速开始
+### 2. tylin-saas-log-database (数据库日志模块)
+**功能**: 专门用于数据库日志存储
+- **DatabaseLogService**: 数据库日志服务接口 (继承LogService)
+- **DatabaseLogServiceImpl**: 数据库日志服务实现
+- **LogMapper**: MyBatis-Plus数据访问层
+- **DatabaseLogAutoConfiguration**: 数据库日志自动配置
 
-### 添加依赖
+### 3. tylin-saas-log-elasticsearch (Elasticsearch日志模块)
+**功能**: 专门用于Elasticsearch日志存储
+- **ElasticsearchLogService**: Elasticsearch日志服务接口 (继承LogService)
+- **ElasticsearchLogServiceImpl**: Elasticsearch日志服务实现
+- **ElasticsearchLogRepository**: Elasticsearch数据访问层
+- **ElasticsearchLog**: Elasticsearch专用日志实体
+- **ElasticsearchLogAutoConfiguration**: Elasticsearch日志自动配置
 
-在项目的 `pom.xml` 中添加需要的 SDK 依赖：
+## 使用方式
 
+### 1. 引入依赖
+
+#### 使用数据库存储
 ```xml
-<!-- 操作日志 SDK -->
 <dependency>
-    <groupId>com.tylin</groupId>
-    <artifactId>tylin-saas-log-sdk</artifactId>
+    <groupId>com.tylin.log.sdk</groupId>
+    <artifactId>tylin-saas-log-database</artifactId>
     <version>1.0-SNAPSHOT</version>
 </dependency>
 ```
 
-### 配置
+#### 使用Elasticsearch存储
+```xml
+<dependency>
+    <groupId>com.tylin.log.sdk</groupId>
+    <artifactId>tylin-saas-log-elasticsearch</artifactId>
+    <version>1.0-SNAPSHOT</version>
+</dependency>
+```
 
-在 `application.yml` 中配置相应的功能：
+### 2. 配置选择
 
 ```yaml
-# 操作日志配置
 app:
   log:
     storage:
-      type: database  # database, elasticsearch, dual
+      type: database  # 或 elasticsearch
 ```
 
-### 使用
+- 当 `type: database` 时，只有数据库日志模块会被激活
+- 当 `type: elasticsearch` 时，只有Elasticsearch日志模块会被激活
+
+### 3. 使用注解记录日志
 
 ```java
-// 使用操作日志注解
-@PostMapping("/create")
-@OperationLog(module = "用户管理", operation = "CREATE", description = "创建新用户")
-public ApiResponse<User> createUser(@RequestBody User user) {
-    return ApiResponse.success(userService.createUser(user));
+@OperationLog(
+    module = "用户管理",
+    operation = "CREATE", 
+    description = "创建新用户",
+    recordParams = true,
+    recordResult = false,
+    recordExecutionTime = true
+)
+public User createUser(@RequestBody User user) {
+    return userService.createUser(user);
 }
 ```
 
-## 模块说明
+### 4. 编程方式使用
 
-### tylin-saas-log-sdk
+```java
+@Autowired
+private LogService logService;
 
-详细使用说明请参考：[tylin-saas-log-sdk README](tylin-saas-log-sdk/README.md)
+// 保存日志
+Log log = new Log();
+log.setLogType("OPERATION");
+log.setModule("用户管理");
+log.setDescription("手动创建用户");
+logService.saveOperationLog(log);
 
-## 版本兼容性
+// 查询日志
+LogQueryParam param = new LogQueryParam();
+param.setLogType("OPERATION");
+param.setUsername("admin");
+IPage<LogResult> result = logService.getLogPage(param, 1, 10);
+```
 
-- Spring Boot: 2.7.2+
-- Java: 8+
+## 架构优势
 
-## 许可证
+1. **模块化设计**: 基础包提供统一接口，实现包提供具体功能
+2. **条件激活**: 根据配置自动选择激活哪个存储模块
+3. **统一接口**: 使用相同的LogService接口，切换存储方式无需修改代码
+4. **无重复代码**: 相同的类统一放在基础包中
+5. **易于扩展**: 可以轻松添加新的存储方式（如MongoDB、Redis等）
 
-MIT License
+## 依赖关系
+
+```
+tylin-saas-log-sdk (基础包)
+├── tylin-saas-log-database (数据库实现)
+└── tylin-saas-log-elasticsearch (Elasticsearch实现)
+```
+
+每个实现模块都依赖基础包，基础包不依赖任何实现模块，实现了良好的解耦。

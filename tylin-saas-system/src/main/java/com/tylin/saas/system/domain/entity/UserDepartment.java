@@ -1,15 +1,13 @@
 package com.tylin.saas.system.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.tylin.data.entity.BaseNotDeleteEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
 
-import java.io.Serializable;
 import java.time.LocalDateTime;
 
 /**
@@ -24,13 +22,10 @@ import java.time.LocalDateTime;
 @Setter
 @TableName("sys_user_department")
 @Schema(description = "用户部门关联表")
-public class UserDepartment implements Serializable {
+public class UserDepartment extends BaseNotDeleteEntity {
 
     private static final long serialVersionUID = 1L;
 
-    @Schema(description = "关系ID")
-    @TableId(value = "id", type = IdType.AUTO)
-    private Long id;
 
     @Schema(description = "用户ID")
     @TableField("user_id")
@@ -56,19 +51,4 @@ public class UserDepartment implements Serializable {
     @TableField("status")
     private Integer status;
 
-    @Schema(description = "创建人ID")
-    @TableField("create_by")
-    private String createBy;
-
-    @Schema(description = "创建时间")
-    @TableField(value = "create_time", fill = FieldFill.INSERT)
-    private LocalDateTime createTime;
-
-    @Schema(description = "最后更新人ID")
-    @TableField("update_by")
-    private String updateBy;
-
-    @Schema(description = "更新时间")
-    @TableField(value = "update_time", fill = FieldFill.INSERT_UPDATE)
-    private LocalDateTime updateTime;
 }
