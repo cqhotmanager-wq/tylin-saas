@@ -5,6 +5,7 @@ import com.baomidou.mybatisplus.extension.service.IService;
 import com.tylin.saas.system.domain.entity.Notice;
 import com.tylin.saas.system.domain.param.notice.NoticeCreateParam;
 import com.tylin.saas.system.domain.param.notice.NoticeQueryParam;
+import com.tylin.saas.system.domain.param.notice.NoticeStatusUpdateParam;
 import com.tylin.saas.system.domain.param.notice.NoticeUpdateParam;
 import com.tylin.saas.system.domain.result.notice.NoticeDetailResult;
 import com.tylin.saas.system.domain.result.notice.NoticeResult;
@@ -67,11 +68,10 @@ public interface NoticeService extends IService<Notice> {
     /**
      * 更新公告状态
      *
-     * @param id 公告ID
-     * @param status 状态
+     * @param param 更新公告状态参数
      * @return 是否成功
      */
-    Boolean updateNoticeStatus(Long id, Integer status);
+    Boolean updateNoticeStatus(NoticeStatusUpdateParam param);
 
     /**
      * 获取用户未读公告数量

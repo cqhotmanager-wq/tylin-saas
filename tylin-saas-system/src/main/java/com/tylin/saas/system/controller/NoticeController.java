@@ -4,9 +4,11 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.response.ApiResponse;
 
+import com.tylin.request.annotation.DuplicateSubmit;
 import com.tylin.saas.sdk.log.annotation.OperationLog;
 import com.tylin.saas.system.domain.param.notice.NoticeCreateParam;
 import com.tylin.saas.system.domain.param.notice.NoticeQueryParam;
+import com.tylin.saas.system.domain.param.notice.NoticeStatusUpdateParam;
 import com.tylin.saas.system.domain.param.notice.NoticeUpdateParam;
 import com.tylin.saas.system.domain.result.notice.NoticeDetailResult;
 import com.tylin.saas.system.domain.result.notice.NoticeResult;
@@ -43,6 +45,11 @@ public class NoticeController {
 
     @Operation(summary = "创建公告", description = "创建新的系统公告")
     @PostMapping("/create")
+    @DuplicateSubmit(
+            expireTime = 3,              // 3秒内不允许重复提交
+            message = "操作过于频繁，请稍后重试",
+            includeUserInfo = false       // 不包含用户信息
+    )
     @PreAuthorize("hasAuthority('notice:add')")
     @OperationLog(module = "公告管理", operation = "创建公告", description = "创建新的系统公告")
     public ApiResponse<Long> createNotice(@Valid @RequestBody NoticeCreateParam param) {
@@ -56,6 +63,11 @@ public class NoticeController {
 
     @Operation(summary = "更新公告", description = "更新公告信息")
     @PostMapping("/update")
+    @DuplicateSubmit(
+            expireTime = 3,              // 3秒内不允许重复提交
+            message = "操作过于频繁，请稍后重试",
+            includeUserInfo = false       // 不包含用户信息
+    )
     @PreAuthorize("hasAuthority('notice:edit')")
     @OperationLog(module = "公告管理", operation = "更新公告", description = "更新公告信息")
     public ApiResponse<Boolean> updateNotice(@Valid @RequestBody NoticeUpdateParam param) {
@@ -114,16 +126,17 @@ public class NoticeController {
     }
 
     @Operation(summary = "更新公告状态", description = "启用或禁用公告")
-    @PostMapping("/status/{id}")
+    @PostMapping("/status")
+    @DuplicateSubmit(
+            expireTime = 3,              // 3秒内不允许重复提交
+            message = "操作过于频繁，请稍后重试",
+            includeUserInfo = false       // 不包含用户信息
+    )
     @PreAuthorize("hasAuthority('notice:status')")
     @OperationLog(module = "公告管理", operation = "更新公告状态", description = "启用或禁用公告")
-    public ApiResponse<Boolean> updateNoticeStatus(
-            @Parameter(description = "公告ID", required = true)
-            @PathVariable @NotNull(message = "公告ID不能为空") Long id,
-            @Parameter(description = "状态", required = true)
-            @RequestParam @NotNull(message = "状态不能为空") Integer status) {
+    public ApiResponse<Boolean> updateNoticeStatus(@Valid @RequestBody NoticeStatusUpdateParam param) {
         try {
-            Boolean result = noticeService.updateNoticeStatus(id, status);
+            Boolean result = noticeService.updateNoticeStatus(param);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());

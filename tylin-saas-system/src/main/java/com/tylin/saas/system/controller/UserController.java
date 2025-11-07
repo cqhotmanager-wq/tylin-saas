@@ -3,6 +3,7 @@ package com.tylin.saas.system.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.response.ApiResponse;
+import com.tylin.request.annotation.DuplicateSubmit;
 import com.tylin.saas.sdk.log.annotation.OperationLog;
 import com.tylin.saas.system.domain.param.user.*;
 
@@ -39,6 +40,11 @@ public class UserController {
 
     @Operation(summary = "创建用户", description = "创建新用户")
     @PostMapping("/create")
+    @DuplicateSubmit(
+            expireTime = 3,              // 3秒内不允许重复提交
+            message = "操作过于频繁，请稍后重试",
+            includeUserInfo = false       // 不包含用户信息
+    )
     @PreAuthorize("hasAuthority('user:add')")
     @OperationLog(module = "用户管理", operation = "创建用户", description = "创建新用户")
     public ApiResponse<Long> createUser(@Valid @RequestBody UserCreateParam param) {
@@ -52,6 +58,11 @@ public class UserController {
 
     @Operation(summary = "更新用户", description = "更新用户信息")
     @PostMapping("/update")
+    @DuplicateSubmit(
+            expireTime = 3,              // 3秒内不允许重复提交
+            message = "操作过于频繁，请稍后重试",
+            includeUserInfo = false       // 不包含用户信息
+    )
     @PreAuthorize("hasAuthority('user:edit')")
     @OperationLog(module = "用户管理", operation = "更新用户", description = "更新用户信息")
     public ApiResponse<Boolean> updateUser(@Valid @RequestBody UserUpdateParam param) {
@@ -156,10 +167,14 @@ public class UserController {
 
     @Operation(summary = "更新用户状态", description = "启用或禁用用户")
     @PostMapping("/status")
+    @DuplicateSubmit(
+            expireTime = 3,              // 3秒内不允许重复提交
+            message = "操作过于频繁，请稍后重试",
+            includeUserInfo = false       // 不包含用户信息
+    )
     @PreAuthorize("hasAuthority('user:status')")
     @OperationLog(module = "用户管理", operation = "更新用户状态", description = "启用或禁用用户")
-    public ApiResponse<Boolean> updateUserStatus(
-            @Parameter(description = "用户ID", required = true)
+    public ApiResponse<Boolean> updateUserStatus(@Parameter(description = "更新状态参数", required = true)
             @RequestBody UserStatusParam param) {
         try {
             Boolean result = userService.updateUserStatus(param);
@@ -171,10 +186,15 @@ public class UserController {
 
     @Operation(summary = "重置用户密码", description = "重置指定用户的密码")
     @PostMapping("/reset-password")
+    @DuplicateSubmit(
+            expireTime = 3,              // 3秒内不允许重复提交
+            message = "操作过于频繁，请稍后重试",
+            includeUserInfo = false       // 不包含用户信息
+    )
     @PreAuthorize("hasAuthority('user:reset-password')")
     @OperationLog(module = "用户管理", operation = "重置用户密码", description = "重置指定用户的密码")
     public ApiResponse<Boolean> resetPassword(
-            @Parameter(description = "用户ID", required = true) @RequestBody UserRestPasswordParam param) {
+            @Parameter(description = "重置用户密码参数", required = true) @RequestBody UserRestPasswordParam param) {
         try {
             Boolean result = userService.resetPassword(param);
             return ApiResponse.success(result);

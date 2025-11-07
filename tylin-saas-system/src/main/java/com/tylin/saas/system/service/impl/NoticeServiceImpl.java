@@ -16,6 +16,7 @@ import com.tylin.saas.system.domain.entity.UserDepartment;
 import com.tylin.saas.system.domain.entity.Department;
 import com.tylin.saas.system.domain.param.notice.NoticeCreateParam;
 import com.tylin.saas.system.domain.param.notice.NoticeQueryParam;
+import com.tylin.saas.system.domain.param.notice.NoticeStatusUpdateParam;
 import com.tylin.saas.system.domain.param.notice.NoticeUpdateParam;
 import com.tylin.saas.system.domain.result.notice.NoticeDetailResult;
 import com.tylin.saas.system.domain.result.notice.NoticeResult;
@@ -203,13 +204,13 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Boolean updateNoticeStatus(Long id, Integer status) {
-        Notice notice = this.getById(id);
+    public Boolean updateNoticeStatus(NoticeStatusUpdateParam param) {
+        Notice notice = this.getById(param.getId());
         if (notice == null) {
             throw new ServiceException("公告不存在", HttpStatus.ERROR);
         }
 
-        notice.setStatus(status);
+        notice.setStatus(param.getStatus());
         return this.updateById(notice);
     }
 

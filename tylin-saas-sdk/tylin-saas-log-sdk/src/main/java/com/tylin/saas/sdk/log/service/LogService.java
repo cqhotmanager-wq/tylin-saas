@@ -1,7 +1,7 @@
 package com.tylin.saas.sdk.log.service;
 
 import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.tylin.saas.sdk.log.domain.Log;
+import com.tylin.saas.sdk.log.domain.entity.Log;
 import com.tylin.saas.sdk.log.domain.param.LogQueryParam;
 import com.tylin.saas.sdk.log.domain.result.LogResult;
 

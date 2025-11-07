@@ -4,6 +4,7 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.response.ApiResponse;
 
+import com.tylin.request.annotation.DuplicateSubmit;
 import com.tylin.saas.sdk.log.annotation.OperationLog;
 import com.tylin.saas.system.domain.param.department.*;
 import com.tylin.saas.system.domain.result.department.DepartmentDetailResult;
@@ -41,6 +42,11 @@ public class DepartmentController {
 
     @Operation(summary = "创建部门", description = "创建新部门")
     @PostMapping("/create")
+    @DuplicateSubmit(
+            expireTime = 3,              // 3秒内不允许重复提交
+            message = "操作过于频繁，请稍后重试",
+            includeUserInfo = false       // 不包含用户信息
+    )
     @PreAuthorize("hasAuthority('department:add')")
     @OperationLog(module = "组织架构管理", operation = "创建部门", description = "创建新部门")
     public ApiResponse<Long> createDepartment(@Valid @RequestBody DepartmentCreateParam param) {
@@ -54,6 +60,11 @@ public class DepartmentController {
 
     @Operation(summary = "更新部门", description = "更新部门信息")
     @PostMapping("/update")
+    @DuplicateSubmit(
+            expireTime = 3,              // 3秒内不允许重复提交
+            message = "操作过于频繁，请稍后重试",
+            includeUserInfo = false       // 不包含用户信息
+    )
     @PreAuthorize("hasAuthority('department:edit')")
     @OperationLog(module = "组织架构管理", operation = "更新部门", description = "更新部门信息")
     public ApiResponse<Boolean> updateDepartment(@Valid @RequestBody DepartmentUpdateParam param) {
@@ -156,6 +167,11 @@ public class DepartmentController {
 
     @Operation(summary = "更新部门状态", description = "启用或禁用部门")
     @PostMapping("/status")
+    @DuplicateSubmit(
+            expireTime = 3,              // 3秒内不允许重复提交
+            message = "操作过于频繁，请稍后重试",
+            includeUserInfo = false       // 不包含用户信息
+    )
     @PreAuthorize("hasAuthority('department:status')")
     @OperationLog(module = "组织架构管理", operation = "更新部门状态", description = "启用或禁用部门")
     public ApiResponse<Boolean> updateDepartmentStatus(

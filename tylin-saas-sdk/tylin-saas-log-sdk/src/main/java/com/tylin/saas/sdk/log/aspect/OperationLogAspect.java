@@ -2,7 +2,7 @@ package com.tylin.saas.sdk.log.aspect;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.tylin.saas.sdk.log.annotation.OperationLog;
-import com.tylin.saas.sdk.log.domain.Log;
+import com.tylin.saas.sdk.log.domain.entity.Log;
 import com.tylin.saas.sdk.log.service.LogService;
 import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;

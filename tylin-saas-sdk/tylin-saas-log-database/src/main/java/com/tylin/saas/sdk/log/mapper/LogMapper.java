@@ -1,7 +1,7 @@
 package com.tylin.saas.sdk.log.mapper;
 
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
-import com.tylin.saas.sdk.log.domain.Log;
+import com.tylin.saas.sdk.log.domain.entity.Log;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

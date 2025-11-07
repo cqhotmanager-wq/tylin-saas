@@ -1,12 +1,10 @@
-package com.tylin.saas.sdk.log.domain;
+package com.tylin.saas.sdk.log.domain.entity;
 
 import com.baomidou.mybatisplus.annotation.*;
 import com.tylin.data.entity.BaseNotUpdateDeleteEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
-
-import java.time.LocalDateTime;
 
 /**
  * 系统日志实体类

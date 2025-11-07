@@ -3,6 +3,7 @@ package com.tylin.saas.system.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.response.ApiResponse;
+import com.tylin.request.annotation.DuplicateSubmit;
 import com.tylin.saas.sdk.log.annotation.OperationLog;
 import com.tylin.saas.system.domain.param.role.RoleCreateParam;
 import com.tylin.saas.system.domain.param.role.RoleQueryParam;
@@ -42,6 +43,11 @@ public class RoleController {
 
     @Operation(summary = "创建角色", description = "创建新角色")
     @PostMapping("/create")
+    @DuplicateSubmit(
+            expireTime = 3,              // 3秒内不允许重复提交
+            message = "操作过于频繁，请稍后重试",
+            includeUserInfo = false       // 不包含用户信息
+    )
     @PreAuthorize("hasAuthority('role:add')")
     @OperationLog(module = "角色管理", operation = "创建角色", description = "创建新角色")
     public ApiResponse<Long> createRole(@Valid @RequestBody RoleCreateParam param) {
@@ -55,6 +61,11 @@ public class RoleController {
 
     @Operation(summary = "更新角色", description = "更新角色信息")
     @PostMapping("/update")
+    @DuplicateSubmit(
+            expireTime = 3,              // 3秒内不允许重复提交
+            message = "操作过于频繁，请稍后重试",
+            includeUserInfo = false       // 不包含用户信息
+    )
     @PreAuthorize("hasAuthority('role:edit')")
     @OperationLog(module = "角色管理", operation = "更新角色", description = "更新角色信息")
     public ApiResponse<Boolean> updateRole(@Valid @RequestBody RoleUpdateParam param) {
@@ -143,7 +154,12 @@ public class RoleController {
     }
 
     @Operation(summary = "更新角色状态", description = "启用或禁用角色")
-    @PostMapping("/status/{id}")
+    @PostMapping("/status")
+    @DuplicateSubmit(
+            expireTime = 3,              // 3秒内不允许重复提交
+            message = "操作过于频繁，请稍后重试",
+            includeUserInfo = false       // 不包含用户信息
+    )
     @PreAuthorize("hasAuthority('role:status')")
     @OperationLog(module = "角色管理", operation = "更新角色状态", description = "启用或禁用角色")
     public ApiResponse<Boolean> updateRoleStatus(

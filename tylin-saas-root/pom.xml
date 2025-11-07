@@ -24,8 +24,8 @@
             <version>${tylin.saas.version}</version>
         </dependency>
         <dependency>
-            <groupId>com.tylin.scheduled</groupId>
-            <artifactId>tylin-saas-scheduled</artifactId>
+            <groupId>com.tylin.scheduler</groupId>
+            <artifactId>tylin-scheduler-starter</artifactId>
             <version>${tylin.saas.version}</version>
         </dependency>
     </dependencies>

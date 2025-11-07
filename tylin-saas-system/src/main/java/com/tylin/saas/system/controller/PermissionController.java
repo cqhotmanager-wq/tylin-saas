@@ -3,6 +3,7 @@ package com.tylin.saas.system.controller;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.response.ApiResponse;
+import com.tylin.request.annotation.DuplicateSubmit;
 import com.tylin.saas.sdk.log.annotation.OperationLog;
 import com.tylin.saas.system.domain.param.permission.PermissionCreateParam;
 import com.tylin.saas.system.domain.param.permission.PermissionQueryParam;
@@ -42,6 +43,11 @@ public class PermissionController {
 
     @Operation(summary = "创建权限", description = "创建新权限")
     @PostMapping("/create")
+    @DuplicateSubmit(
+            expireTime = 3,              // 3秒内不允许重复提交
+            message = "操作过于频繁，请稍后重试",
+            includeUserInfo = false       // 不包含用户信息
+    )
     @PreAuthorize("hasAuthority('permission:add')")
     @OperationLog(module = "权限管理", operation = "创建权限", description = "创建新权限")
     public ApiResponse<Long> createPermission(@Valid @RequestBody PermissionCreateParam param) {
@@ -55,6 +61,11 @@ public class PermissionController {
 
     @Operation(summary = "更新权限", description = "更新权限信息")
     @PostMapping("/update")
+    @DuplicateSubmit(
+            expireTime = 3,              // 3秒内不允许重复提交
+            message = "操作过于频繁，请稍后重试",
+            includeUserInfo = false       // 不包含用户信息
+    )
     @PreAuthorize("hasAuthority('permission:edit')")
     @OperationLog(module = "权限管理", operation = "更新权限", description = "更新权限信息")
     public ApiResponse<Boolean> updatePermission(@Valid @RequestBody PermissionUpdateParam param) {
