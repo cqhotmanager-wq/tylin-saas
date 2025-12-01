@@ -1,6 +1,6 @@
 package com.tylin.saas.system.controller;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.mybatisflex.core.paginate.Page;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.response.ApiResponse;
 import com.tylin.request.annotation.DuplicateSubmit;
@@ -15,13 +15,13 @@ import com.tylin.saas.system.service.PermissionService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -38,7 +38,7 @@ import java.util.List;
 @Validated
 public class PermissionController {
 
-    @Autowired
+    @Resource
     private PermissionService permissionService;
 
     @Operation(summary = "创建权限", description = "创建新权限")
@@ -111,12 +111,12 @@ public class PermissionController {
     @GetMapping("/page")
     @PreAuthorize("hasAuthority('permission:list')")
     @OperationLog(module = "权限管理", operation = "分页查询权限", description = "分页查询权限列表")
-    public ApiResponse<IPage<PermissionResult>> getPermissionPage(
+    public ApiResponse<Page<PermissionResult>> getPermissionPage(
             @Parameter(description = "查询参数") PermissionQueryParam param,
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "页大小", example = "10") @RequestParam(defaultValue = "10") Integer pageSize) {
         try {
-            IPage<PermissionResult> result = permissionService.getPermissionPage(param, pageNum, pageSize);
+            Page<PermissionResult> result = permissionService.getPermissionPage(param, pageNum, pageSize);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());

@@ -1,7 +1,7 @@
 package com.tylin.saas.system.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.service.IService;
 import com.tylin.saas.system.domain.entity.Permission;
 import com.tylin.saas.system.domain.param.permission.PermissionCreateParam;
 import com.tylin.saas.system.domain.param.permission.PermissionQueryParam;
@@ -19,7 +19,7 @@ import java.util.List;
  * @author reagan
  * @since 2025-09-12
  */
-public interface PermissionService extends IService<Permission> {
+public interface PermissionService extends IService<Permission>, BaseService {
 
     /**
      * 创建权限
@@ -61,7 +61,7 @@ public interface PermissionService extends IService<Permission> {
      * @param pageSize 页大小
      * @return 权限列表
      */
-    IPage<PermissionResult> getPermissionPage(PermissionQueryParam param, Integer pageNum, Integer pageSize);
+    Page<PermissionResult> getPermissionPage(PermissionQueryParam param, Integer pageNum, Integer pageSize);
 
     /**
      * 根据权限编码获取权限

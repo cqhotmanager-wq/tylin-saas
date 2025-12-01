@@ -1,13 +1,8 @@
 package com.tylin.saas.system.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.IdType;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableId;
-import com.baomidou.mybatisplus.annotation.TableName;
-import java.io.Serializable;
-import java.time.LocalDateTime;
 
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Table;
 import com.tylin.data.entity.BaseNotUpdateDeleteEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -23,18 +18,18 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@TableName("sys_user_role")
+@Table("sys_user_role")
 @Schema(description = "用户角色关联表")
 public class UserRole extends BaseNotUpdateDeleteEntity {
 
     private static final long serialVersionUID = 1L;
 
     @Schema(description = "用户ID")
-    @TableField("user_id")
+    @Column("user_id")
     private Long userId;
 
     @Schema(description = "角色ID")
-    @TableField("role_id")
+    @Column("role_id")
     private Long roleId;
 
 }

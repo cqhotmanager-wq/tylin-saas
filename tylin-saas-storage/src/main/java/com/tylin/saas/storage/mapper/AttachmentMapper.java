@@ -1,7 +1,7 @@
 package com.tylin.saas.storage.mapper;
 
 import com.tylin.saas.storage.domain.entity.Attachment;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.mybatisflex.core.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

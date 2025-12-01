@@ -1,7 +1,7 @@
 package com.tylin.saas.system.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.service.IService;
 import com.tylin.saas.system.domain.entity.User;
 import com.tylin.saas.system.domain.param.user.*;
 import com.tylin.saas.system.domain.result.user.UserDetailResult;
@@ -17,7 +17,7 @@ import java.util.List;
  * @author reagan
  * @since 2025-09-12
  */
-public interface UserService extends IService<User> {
+public interface UserService extends IService<User>, BaseService {
 
     /**
      * 创建用户
@@ -59,7 +59,7 @@ public interface UserService extends IService<User> {
      * @param pageSize 页大小
      * @return 用户列表
      */
-    IPage<UserResult> getUserPage(UserQueryParam param, Integer pageNum, Integer pageSize);
+    Page<UserResult> getUserPage(UserQueryParam param, Integer pageNum, Integer pageSize);
 
     /**
      * 根据用户名获取用户

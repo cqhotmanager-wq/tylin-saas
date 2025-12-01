@@ -1,9 +1,8 @@
 package com.tylin.saas.system.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.exception.ServiceException;
 import com.tylin.saas.system.domain.converter.NoticeConverter;
@@ -31,7 +30,7 @@ import com.tylin.saas.system.service.NoticeService;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -51,25 +50,25 @@ import java.util.stream.Collectors;
 @Service
 public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> implements NoticeService {
 
-    @Autowired
+    @Resource
     private NoticeUserMapper noticeUserMapper;
 
-    @Autowired
+    @Resource
     private UserMapper userMapper;
 
-    @Autowired
+    @Resource
     private UserRoleMapper userRoleMapper;
 
-    @Autowired
+    @Resource
     private RoleMapper roleMapper;
 
-    @Autowired
+    @Resource
     private UserDepartmentMapper userDepartmentMapper;
 
-    @Autowired
+    @Resource
     private DepartmentMapper departmentMapper;
 
-    @Autowired
+    @Resource
     private ObjectMapper objectMapper;
 
 
@@ -156,45 +155,43 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
     }
 
     @Override
-    public IPage<NoticeResult> getNoticePage(NoticeQueryParam param, Integer pageNum, Integer pageSize) {
-        // 构建查询条件
-        LambdaQueryWrapper<Notice> queryWrapper = new LambdaQueryWrapper<>();
+    public Page<NoticeResult> getNoticePage(NoticeQueryParam param, Integer pageNum, Integer pageSize) {
+        // 构建查询条件 - 使用 MyBatis-Flex 的 QueryWrapper API
+        QueryWrapper queryWrapper = QueryWrapper.create();
 
         if (StringUtils.hasText(param.getTitle())) {
-            queryWrapper.like(Notice::getTitle, param.getTitle());
+            queryWrapper.where(Notice::getTitle).like(param.getTitle());
         }
         if (StringUtils.hasText(param.getType())) {
-            queryWrapper.eq(Notice::getType, param.getType());
+            queryWrapper.and(Notice::getType).eq(param.getType());
         }
         if (param.getLevel() != null) {
-            queryWrapper.eq(Notice::getLevel, param.getLevel());
+            queryWrapper.and(Notice::getLevel).eq(param.getLevel());
         }
         if (StringUtils.hasText(param.getSender())) {
-            queryWrapper.like(Notice::getSender, param.getSender());
+            queryWrapper.and(Notice::getSender).like(param.getSender());
         }
         if (param.getStatus() != null) {
-            queryWrapper.eq(Notice::getStatus, param.getStatus());
+            queryWrapper.and(Notice::getStatus).eq(param.getStatus());
         }
         if (StringUtils.hasText(param.getCreatedAtStart())) {
-            queryWrapper.ge(Notice::getCreatedAt, param.getCreatedAtStart());
+            queryWrapper.and(Notice::getCreatedAt).ge(param.getCreatedAtStart());
         }
         if (StringUtils.hasText(param.getCreatedAtEnd())) {
-            queryWrapper.le(Notice::getCreatedAt, param.getCreatedAtEnd());
+            queryWrapper.and(Notice::getCreatedAt).le(param.getCreatedAtEnd());
         }
 
         // 按创建时间倒序排列
-        queryWrapper.orderByDesc(Notice::getCreatedAt);
+        queryWrapper.orderBy(Notice::getCreatedAt, false);
 
-        // 分页查询
+        // 分页查询 - 使用 MyBatis-Flex 的 page 方法
         Page<Notice> page = new Page<>(pageNum, pageSize);
-        IPage<Notice> noticePage = this.page(page, queryWrapper);
-
+        Page<Notice> noticePage = this.page(page, queryWrapper);
         // 转换为结果对象
         Page<NoticeResult> resultPage = new Page<>(pageNum, pageSize);
-        resultPage.setTotal(noticePage.getTotal());
-        resultPage.setPages(noticePage.getPages());
-        resultPage.setCurrent(noticePage.getCurrent());
-        resultPage.setSize(noticePage.getSize());
+        resultPage.setTotalRow(noticePage.getTotalRow());
+        resultPage.setPageNumber(noticePage.getPageNumber());
+        resultPage.setPageSize(noticePage.getPageSize());
 
         List<NoticeResult> noticeResults = NoticeConverter.toResultList(noticePage.getRecords());
         resultPage.setRecords(noticeResults);
@@ -216,19 +213,19 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
 
     @Override
     public Long getUnreadNoticeCount(Long userId) {
-        LambdaQueryWrapper<NoticeUser> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(NoticeUser::getUserId, userId)
-                .eq(NoticeUser::getReadStatus, 0);
+        QueryWrapper queryWrapper = QueryWrapper.create();
+        queryWrapper.where(NoticeUser::getUserId).eq(userId)
+                .and(NoticeUser::getReadStatus).eq(0);
 
-        return noticeUserMapper.selectCount(queryWrapper);
+        return noticeUserMapper.selectCountByQuery(queryWrapper);
     }
 
     @Override
-    public IPage<NoticeResult> getUserNotices(Long userId, Integer pageNum, Integer pageSize) {
+    public Page<NoticeResult> getUserNotices(Long userId, Integer pageNum, Integer pageSize) {
         // 先查询用户关联的公告ID
-        LambdaQueryWrapper<NoticeUser> noticeUserWrapper = new LambdaQueryWrapper<>();
-        noticeUserWrapper.eq(NoticeUser::getUserId, userId);
-        List<NoticeUser> noticeUsers = noticeUserMapper.selectList(noticeUserWrapper);
+        QueryWrapper noticeUserWrapper = QueryWrapper.create();
+        noticeUserWrapper.where(NoticeUser::getUserId).eq(userId);
+        List<NoticeUser> noticeUsers = noticeUserMapper.selectListByQuery(noticeUserWrapper);
         
         if (noticeUsers.isEmpty()) {
             return new Page<>(pageNum, pageSize);
@@ -239,21 +236,20 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
                 .collect(Collectors.toList());
 
         // 查询公告详情
-        LambdaQueryWrapper<Notice> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.in(Notice::getId, noticeIds)
-                .ne(Notice::getStatus, 2) // 排除已删除的公告
-                .orderByDesc(Notice::getCreatedAt);
+        QueryWrapper queryWrapper = QueryWrapper.create();
+        queryWrapper.where(Notice::getId).in(noticeIds)
+                .and(Notice::getStatus).ne(2) // 排除已删除的公告
+                .orderBy(Notice::getCreatedAt, false);
 
-        // 分页查询
+        // 分页查询 - 使用 MyBatis-Flex 的 page 方法
         Page<Notice> page = new Page<>(pageNum, pageSize);
-        IPage<Notice> noticePage = this.page(page, queryWrapper);
+        Page<Notice> noticePage = this.page(page, queryWrapper);
 
         // 转换为结果对象
         Page<NoticeResult> resultPage = new Page<>(pageNum, pageSize);
-        resultPage.setTotal(noticePage.getTotal());
-        resultPage.setPages(noticePage.getPages());
-        resultPage.setCurrent(noticePage.getCurrent());
-        resultPage.setSize(noticePage.getSize());
+        resultPage.setTotalRow(noticePage.getTotalRow());
+        resultPage.setPageNumber(noticePage.getPageNumber());
+        resultPage.setPageSize(noticePage.getPageSize());
 
         List<NoticeResult> noticeResults = NoticeConverter.toResultList(noticePage.getRecords());
         resultPage.setRecords(noticeResults);
@@ -264,18 +260,18 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean markNoticeAsRead(Long noticeId, Long userId) {
-        LambdaQueryWrapper<NoticeUser> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(NoticeUser::getNoticeId, noticeId)
-                .eq(NoticeUser::getUserId, userId);
+        QueryWrapper queryWrapper = QueryWrapper.create();
+        queryWrapper.where(NoticeUser::getNoticeId).eq(noticeId)
+                .and(NoticeUser::getUserId).eq(userId);
 
-        NoticeUser noticeUser = noticeUserMapper.selectOne(queryWrapper);
+        NoticeUser noticeUser = noticeUserMapper.selectOneByQuery(queryWrapper);
         if (noticeUser == null) {
             throw new ServiceException("公告用户关联不存在", HttpStatus.ERROR);
         }
 
         noticeUser.setReadStatus(1);
         noticeUser.setReadTime(java.time.LocalDateTime.now());
-        return noticeUserMapper.updateById(noticeUser) > 0;
+        return noticeUserMapper.update(noticeUser) > 0;
     }
 
     @Override
@@ -285,28 +281,28 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
             return true;
         }
 
-        LambdaQueryWrapper<NoticeUser> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.in(NoticeUser::getNoticeId, noticeIds)
-                .eq(NoticeUser::getUserId, userId);
+        QueryWrapper queryWrapper = QueryWrapper.create();
+        queryWrapper.where(NoticeUser::getNoticeId).in(noticeIds)
+                .and(NoticeUser::getUserId).eq(userId);
 
-        List<NoticeUser> noticeUsers = noticeUserMapper.selectList(queryWrapper);
+        List<NoticeUser> noticeUsers = noticeUserMapper.selectListByQuery(queryWrapper);
         for (NoticeUser noticeUser : noticeUsers) {
             noticeUser.setReadStatus(1);
             noticeUser.setReadTime(java.time.LocalDateTime.now());
         }
 
         for (NoticeUser noticeUser : noticeUsers) {
-            noticeUserMapper.updateById(noticeUser);
+            noticeUserMapper.update(noticeUser);
         }
         return true;
     }
 
     @Override
     public List<Long> getNoticeReceivers(Long noticeId) {
-        LambdaQueryWrapper<NoticeUser> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(NoticeUser::getNoticeId, noticeId);
+        QueryWrapper queryWrapper = QueryWrapper.create();
+        queryWrapper.where(NoticeUser::getNoticeId).eq(noticeId);
 
-        List<NoticeUser> noticeUsers = noticeUserMapper.selectList(queryWrapper);
+        List<NoticeUser> noticeUsers = noticeUserMapper.selectListByQuery(queryWrapper);
         return noticeUsers.stream()
                 .map(NoticeUser::getUserId)
                 .collect(Collectors.toList());
@@ -329,18 +325,18 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
      * 删除公告用户关联
      */
     private void deleteNoticeUserRelations(Long noticeId) {
-        LambdaQueryWrapper<NoticeUser> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(NoticeUser::getNoticeId, noticeId);
-        noticeUserMapper.delete(queryWrapper);
+        QueryWrapper queryWrapper = QueryWrapper.create();
+        queryWrapper.where(NoticeUser::getNoticeId).eq(noticeId);
+        noticeUserMapper.deleteByQuery(queryWrapper);
     }
 
     /**
      * 获取公告接收用户数量
      */
     private Long getNoticeReceiverCount(Long noticeId) {
-        LambdaQueryWrapper<NoticeUser> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(NoticeUser::getNoticeId, noticeId);
-        return noticeUserMapper.selectCount(queryWrapper);
+        QueryWrapper queryWrapper = QueryWrapper.create();
+        queryWrapper.where(NoticeUser::getNoticeId).eq(noticeId);
+        return noticeUserMapper.selectCountByQuery(queryWrapper);
     }
 
     /**
@@ -351,40 +347,28 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
      * @return 用户ID列表
      */
     private List<Long> getUsersByScope(Integer scopeType, String scopeCodes) {
-        List<Long> userIds = new ArrayList<>();
-        
         try {
-            switch (scopeType) {
-                case 1: // 全部用户
-                    userIds = getAllUserIds();
-                    break;
-                case 2: // 按角色
-                    userIds = getUsersByRoleCodes(scopeCodes);
-                    break;
-                case 3: // 按组织架构
-                    userIds = getUsersByDepartmentCodes(scopeCodes);
-                    break;
-                case 4: // 指定用户
-                    userIds = getUsersByIds(scopeCodes);
-                    break;
-                default:
-                    break;
-            }
+            // 使用 JDK 21 的 switch 表达式和模式匹配
+            return switch (scopeType) {
+                case 1 -> getAllUserIds(); // 全部用户
+                case 2 -> getUsersByRoleCodes(scopeCodes); // 按角色
+                case 3 -> getUsersByDepartmentCodes(scopeCodes); // 按组织架构
+                case 4 -> getUsersByIds(scopeCodes); // 指定用户
+                default -> new ArrayList<>();
+            };
         } catch (Exception e) {
             throw new ServiceException("查询用户失败: " + e.getMessage(), HttpStatus.ERROR);
         }
-        
-        return userIds;
     }
 
     /**
      * 获取所有用户ID
      */
     private List<Long> getAllUserIds() {
-        LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(User::getStatus, 1) // 只查询启用状态的用户
+        QueryWrapper queryWrapper = QueryWrapper.create();
+        queryWrapper.where(User::getStatus).eq(1) // 只查询启用状态的用户
                    .select(User::getId);
-        List<User> users = userMapper.selectList(queryWrapper);
+        List<User> users = userMapper.selectListByQuery(queryWrapper);
         return users.stream()
                    .map(User::getId)
                    .collect(Collectors.toList());
@@ -405,10 +389,10 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
             }
 
             // 根据角色编码查询角色ID
-            LambdaQueryWrapper<Role> roleWrapper = new LambdaQueryWrapper<>();
-            roleWrapper.in(Role::getRoleCode, roleCodes)
-                      .eq(Role::getStatus, 1);
-            List<Role> roles = roleMapper.selectList(roleWrapper);
+            QueryWrapper roleWrapper = QueryWrapper.create();
+            roleWrapper.where(Role::getRoleCode).in(roleCodes)
+                      .and(Role::getStatus).eq(1);
+            List<Role> roles = roleMapper.selectListByQuery(roleWrapper);
             
             if (roles.isEmpty()) {
                 return new ArrayList<>();
@@ -419,9 +403,9 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
                                      .collect(Collectors.toList());
 
             // 根据角色ID查询用户ID
-            LambdaQueryWrapper<UserRole> userRoleWrapper = new LambdaQueryWrapper<>();
-            userRoleWrapper.in(UserRole::getRoleId, roleIds);
-            List<UserRole> userRoles = userRoleMapper.selectList(userRoleWrapper);
+            QueryWrapper userRoleWrapper = QueryWrapper.create();
+            userRoleWrapper.where(UserRole::getRoleId).in(roleIds);
+            List<UserRole> userRoles = userRoleMapper.selectListByQuery(userRoleWrapper);
 
             List<Long> userIds = userRoles.stream()
                                           .map(UserRole::getUserId)
@@ -430,11 +414,11 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
 
             // 过滤启用状态的用户
             if (!userIds.isEmpty()) {
-                LambdaQueryWrapper<User> userWrapper = new LambdaQueryWrapper<>();
-                userWrapper.in(User::getId, userIds)
-                          .eq(User::getStatus, 1)
+                QueryWrapper userWrapper = QueryWrapper.create();
+                userWrapper.where(User::getId).in(userIds)
+                          .and(User::getStatus).eq(1)
                           .select(User::getId);
-                List<User> users = userMapper.selectList(userWrapper);
+                List<User> users = userMapper.selectListByQuery(userWrapper);
                 return users.stream()
                            .map(User::getId)
                            .collect(Collectors.toList());
@@ -461,10 +445,10 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
             }
 
             // 根据部门编码查询部门ID
-            LambdaQueryWrapper<Department> departmentWrapper = new LambdaQueryWrapper<>();
-            departmentWrapper.in(Department::getDepartmentCode, departmentCodes)
-                            .eq(Department::getStatus, 1);
-            List<Department> departments = departmentMapper.selectList(departmentWrapper);
+            QueryWrapper departmentWrapper = QueryWrapper.create();
+            departmentWrapper.where(Department::getDepartmentCode).in(departmentCodes)
+                            .and(Department::getStatus).eq(1);
+            List<Department> departments = departmentMapper.selectListByQuery(departmentWrapper);
             
             if (departments.isEmpty()) {
                 return new ArrayList<>();
@@ -475,10 +459,10 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
                                                   .collect(Collectors.toList());
 
             // 根据部门ID查询用户ID
-            LambdaQueryWrapper<UserDepartment> userDepartmentWrapper = new LambdaQueryWrapper<>();
-            userDepartmentWrapper.in(UserDepartment::getDepartmentId, departmentIds)
-                                .eq(UserDepartment::getStatus, 1);
-            List<UserDepartment> userDepartments = userDepartmentMapper.selectList(userDepartmentWrapper);
+            QueryWrapper userDepartmentWrapper = QueryWrapper.create();
+            userDepartmentWrapper.where(UserDepartment::getDepartmentId).in(departmentIds)
+                                .and(UserDepartment::getStatus).eq(1);
+            List<UserDepartment> userDepartments = userDepartmentMapper.selectListByQuery(userDepartmentWrapper);
 
             List<Long> userIds = userDepartments.stream()
                                                 .map(UserDepartment::getUserId)
@@ -487,11 +471,11 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
 
             // 过滤启用状态的用户
             if (!userIds.isEmpty()) {
-                LambdaQueryWrapper<User> userWrapper = new LambdaQueryWrapper<>();
-                userWrapper.in(User::getId, userIds)
-                          .eq(User::getStatus, 1)
+                QueryWrapper userWrapper = QueryWrapper.create();
+                userWrapper.where(User::getId).in(userIds)
+                          .and(User::getStatus).eq(1)
                           .select(User::getId);
-                List<User> users = userMapper.selectList(userWrapper);
+                List<User> users = userMapper.selectListByQuery(userWrapper);
                 return users.stream()
                            .map(User::getId)
                            .collect(Collectors.toList());
@@ -518,11 +502,11 @@ public class NoticeServiceImpl extends ServiceImpl<NoticeMapper, Notice> impleme
             }
 
             // 过滤启用状态的用户
-            LambdaQueryWrapper<User> userWrapper = new LambdaQueryWrapper<>();
-            userWrapper.in(User::getId, userIds)
-                      .eq(User::getStatus, 1)
+            QueryWrapper userWrapper = QueryWrapper.create();
+            userWrapper.where(User::getId).in(userIds)
+                      .and(User::getStatus).eq(1)
                       .select(User::getId);
-            List<User> users = userMapper.selectList(userWrapper);
+            List<User> users = userMapper.selectListByQuery(userWrapper);
             return users.stream()
                        .map(User::getId)
                        .collect(Collectors.toList());

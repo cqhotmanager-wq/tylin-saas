@@ -1,7 +1,7 @@
 package com.tylin.saas.system.mapper;
 
 import com.tylin.saas.system.domain.entity.NoticeUser;
-import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.mybatisflex.core.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 
 /**

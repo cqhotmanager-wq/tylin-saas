@@ -1,7 +1,7 @@
 package com.tylin.saas.system.service;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.service.IService;
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.core.service.IService;
 import com.tylin.saas.system.domain.entity.Role;
 import com.tylin.saas.system.domain.param.role.RoleCreateParam;
 import com.tylin.saas.system.domain.param.role.RoleQueryParam;
@@ -18,7 +18,7 @@ import com.tylin.saas.system.domain.result.role.RoleResult;
  * @author reagan
  * @since 2025-09-12
  */
-public interface RoleService extends IService<Role> {
+public interface RoleService extends IService<Role>, BaseService {
 
     /**
      * 创建角色
@@ -60,7 +60,7 @@ public interface RoleService extends IService<Role> {
      * @param pageSize 页大小
      * @return 角色列表
      */
-    IPage<RoleResult> getRolePage(RoleQueryParam param, Integer pageNum, Integer pageSize);
+    Page<RoleResult> getRolePage(RoleQueryParam param, Integer pageNum, Integer pageSize);
 
     /**
      * 根据角色编码获取角色

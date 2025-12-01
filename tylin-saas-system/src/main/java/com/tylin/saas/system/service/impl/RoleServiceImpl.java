@@ -1,9 +1,8 @@
 package com.tylin.saas.system.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.exception.ServiceException;
 import com.tylin.saas.system.domain.converter.RoleConverter;
@@ -18,7 +17,9 @@ import com.tylin.saas.system.domain.result.role.RoleResult;
 import com.tylin.saas.system.mapper.RoleMapper;
 import com.tylin.saas.system.mapper.RolePermissionMapper;
 import com.tylin.saas.system.service.RoleService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
+import org.springframework.security.core.context.SecurityContext;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,7 +39,7 @@ import java.util.List;
 @Service
 public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements RoleService {
 
-    @Autowired
+    @Resource
     private RolePermissionMapper rolePermissionMapper;
 
     @Override
@@ -56,7 +57,7 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         
         // 创建角色
         Role role = RoleConverter.toEntity(param);
-        
+        role.setCreatedBy(this.getCurrentUser());
         this.save(role);
         
         // 分配权限
@@ -113,9 +114,9 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         }
         
         // 删除角色权限关联
-        LambdaQueryWrapper<RolePermission> wrapper = new LambdaQueryWrapper<>();
-        wrapper.eq(RolePermission::getRoleId, id);
-        rolePermissionMapper.delete(wrapper);
+        QueryWrapper wrapper = QueryWrapper.create();
+        wrapper.where(RolePermission::getRoleId).eq(id);
+        rolePermissionMapper.deleteByQuery(wrapper);
         
         // 删除角色
         return this.removeById(id);
@@ -138,39 +139,38 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
     }
 
     @Override
-    public IPage<RoleResult> getRolePage(RoleQueryParam param, Integer pageNum, Integer pageSize) {
+    public Page<RoleResult> getRolePage(RoleQueryParam param, Integer pageNum, Integer pageSize) {
         // 构建查询条件
-        LambdaQueryWrapper<Role> queryWrapper = new LambdaQueryWrapper<>();
+        QueryWrapper queryWrapper = QueryWrapper.create();
         
         if (StringUtils.hasText(param.getRoleCode())) {
-            queryWrapper.like(Role::getRoleCode, param.getRoleCode());
+            queryWrapper.where(Role::getRoleCode).like(param.getRoleCode());
         }
         if (StringUtils.hasText(param.getRoleName())) {
-            queryWrapper.like(Role::getRoleName, param.getRoleName());
+            queryWrapper.and(Role::getRoleName).like(param.getRoleName());
         }
         if (param.getStatus() != null) {
-            queryWrapper.eq(Role::getStatus, param.getStatus());
+            queryWrapper.and(Role::getStatus).eq(param.getStatus());
         }
         if (StringUtils.hasText(param.getCreatedAtStart())) {
-            queryWrapper.ge(Role::getCreatedAt, param.getCreatedAtStart());
+            queryWrapper.and(Role::getCreatedAt).ge(param.getCreatedAtStart());
         }
         if (StringUtils.hasText(param.getCreatedAtEnd())) {
-            queryWrapper.le(Role::getCreatedAt, param.getCreatedAtEnd());
+            queryWrapper.and(Role::getCreatedAt).le(param.getCreatedAtEnd());
         }
         
         // 按创建时间倒序排列
-        queryWrapper.orderByDesc(Role::getCreatedAt);
+        queryWrapper.orderBy(Role::getCreatedAt, false);
         
-        // 分页查询
+        // 分页查询 - 使用 MyBatis-Flex 的 page 方法
         Page<Role> page = new Page<>(pageNum, pageSize);
-        IPage<Role> rolePage = this.page(page, queryWrapper);
+        Page<Role> rolePage = this.page(page, queryWrapper);
         
         // 转换为结果对象
         Page<RoleResult> resultPage = new Page<>(pageNum, pageSize);
-        resultPage.setTotal(rolePage.getTotal());
-        resultPage.setPages(rolePage.getPages());
-        resultPage.setCurrent(rolePage.getCurrent());
-        resultPage.setSize(rolePage.getSize());
+        resultPage.setTotalRow(rolePage.getTotalRow());
+        resultPage.setPageNumber(rolePage.getPageNumber());
+        resultPage.setPageSize(rolePage.getPageSize());
         
         List<RoleResult> roleResults = RoleConverter.toResultList(rolePage.getRecords());
         
@@ -181,22 +181,22 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
 
     @Override
     public Role getRoleByCode(String roleCode) {
-        LambdaQueryWrapper<Role> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Role::getRoleCode, roleCode);
-        return this.getOne(queryWrapper);
+        QueryWrapper queryWrapper = QueryWrapper.create();
+        queryWrapper.where(Role::getRoleCode).eq(roleCode);
+        return this.getMapper().selectOneByQuery(queryWrapper);
     }
 
     @Override
     public Boolean existsByRoleCode(String roleCode) {
-        LambdaQueryWrapper<Role> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Role::getRoleCode, roleCode);
+        QueryWrapper queryWrapper = QueryWrapper.create();
+        queryWrapper.where(Role::getRoleCode).eq(roleCode);
         return this.count(queryWrapper) > 0;
     }
 
     @Override
     public Boolean existsByRoleName(String roleName) {
-        LambdaQueryWrapper<Role> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Role::getRoleName, roleName);
+        QueryWrapper queryWrapper = QueryWrapper.create();
+        queryWrapper.where(Role::getRoleName).eq(roleName);
         return this.count(queryWrapper) > 0;
     }
 
@@ -215,9 +215,9 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
 
     @Override
     public Long[] getRolePermissions(Long roleId) {
-        LambdaQueryWrapper<RolePermission> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(RolePermission::getRoleId, roleId);
-        List<RolePermission> rolePermissions = rolePermissionMapper.selectList(queryWrapper);
+        QueryWrapper queryWrapper = QueryWrapper.create();
+        queryWrapper.where(RolePermission::getRoleId).eq(roleId);
+        List<RolePermission> rolePermissions = rolePermissionMapper.selectListByQuery(queryWrapper);
         
         return rolePermissions.stream()
                 .map(RolePermission::getPermissionId)
@@ -229,9 +229,9 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
      */
     private void assignPermissions(Long roleId, Long[] permissionIds) {
         // 删除原有权限
-        LambdaQueryWrapper<RolePermission> deleteWrapper = new LambdaQueryWrapper<>();
-        deleteWrapper.eq(RolePermission::getRoleId, roleId);
-        rolePermissionMapper.delete(deleteWrapper);
+        QueryWrapper deleteWrapper = QueryWrapper.create();
+        deleteWrapper.where(RolePermission::getRoleId).eq(roleId);
+        rolePermissionMapper.deleteByQuery(deleteWrapper);
         
         // 添加新权限
         if (permissionIds != null && permissionIds.length > 0) {

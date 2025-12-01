@@ -4,6 +4,7 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+
     <parent>
         <groupId>com.tylin</groupId>
         <artifactId>tylin-saas</artifactId>
@@ -12,6 +13,11 @@
     <groupId>com.tylin.sdk</groupId>
     <artifactId>tylin-saas-sdk</artifactId>
     <packaging>pom</packaging>
+    <properties>
+        <java.version>21</java.version>
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+    </properties>
 
     <modules>
         <module>tylin-saas-log-sdk</module>

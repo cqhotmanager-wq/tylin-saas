@@ -1,8 +1,7 @@
 package com.tylin.saas.sdk.log.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.paginate.Page;
 import com.tylin.common.util.thread.ThreadPoolManager;
 import com.tylin.saas.sdk.log.domain.entity.Log;
 import com.tylin.saas.sdk.log.domain.param.LogQueryParam;
@@ -11,11 +10,11 @@ import com.tylin.saas.sdk.log.mapper.LogMapper;
 import com.tylin.saas.sdk.log.service.DatabaseLogService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -33,7 +32,7 @@ import java.util.stream.Collectors;
 @Service
 public class DatabaseLogServiceImpl implements DatabaseLogService {
 
-    @Autowired
+    @Resource
     private LogMapper logMapper;
 
     private ThreadPoolExecutor threadPoolExecutor;
@@ -61,37 +60,37 @@ public class DatabaseLogServiceImpl implements DatabaseLogService {
     }
 
     @Override
-    public IPage<LogResult> getLogPage(LogQueryParam param, Integer pageNum, Integer pageSize) {
+    public Page<LogResult> getLogPage(LogQueryParam param, Integer pageNum, Integer pageSize) {
         try {
             // 构建查询条件
-            LambdaQueryWrapper<Log> queryWrapper = new LambdaQueryWrapper<>();
+            QueryWrapper queryWrapper = QueryWrapper.create();
             
             if (param.getLogType() != null && !param.getLogType().trim().isEmpty()) {
-                queryWrapper.eq(Log::getLogType, param.getLogType());
+                queryWrapper.where(Log::getLogType).eq(param.getLogType());
             }
             
             if (param.getUsername() != null && !param.getUsername().trim().isEmpty()) {
-                queryWrapper.eq(Log::getUsername, param.getUsername());
+                queryWrapper.and(Log::getUsername).eq(param.getUsername());
             }
             
             if (param.getStartTime() != null) {
-                queryWrapper.ge(Log::getCreatedAt, param.getStartTime());
+                queryWrapper.and(Log::getCreatedAt).ge(param.getStartTime());
             }
             
             if (param.getEndTime() != null) {
-                queryWrapper.le(Log::getCreatedAt, param.getEndTime());
+                queryWrapper.and(Log::getCreatedAt).le(param.getEndTime());
             }
             
             if (param.getStatus() != null && !param.getStatus().trim().isEmpty()) {
-                queryWrapper.eq(Log::getStatus, param.getStatus());
+                queryWrapper.and(Log::getStatus).eq(param.getStatus());
             }
             
             // 按创建时间倒序排列
-            queryWrapper.orderByDesc(Log::getCreatedAt);
+            queryWrapper.orderBy(Log::getCreatedAt, false);
             
-            // 分页查询
+            // 分页查询 - 使用 MyBatis-Flex 的 page 方法
             Page<Log> page = new Page<>(pageNum, pageSize);
-            IPage<Log> logPage = logMapper.selectPage(page, queryWrapper);
+            Page<Log> logPage = logMapper.paginate(page, queryWrapper);
             
             // 转换为结果对象
             List<LogResult> resultList = logPage.getRecords().stream()
@@ -99,10 +98,10 @@ public class DatabaseLogServiceImpl implements DatabaseLogService {
                     .collect(Collectors.toList());
             
             // 创建结果分页对象
-            IPage<LogResult> resultPage = new Page<>();
-            resultPage.setCurrent(logPage.getCurrent());
-            resultPage.setSize(logPage.getSize());
-            resultPage.setTotal(logPage.getTotal());
+            Page<LogResult> resultPage = new Page<>(pageNum, pageSize);
+            resultPage.setTotalRow(logPage.getTotalRow());
+            resultPage.setPageNumber(logPage.getPageNumber());
+            resultPage.setPageSize(logPage.getPageSize());
             resultPage.setRecords(resultList);
             
             return resultPage;
@@ -115,7 +114,7 @@ public class DatabaseLogServiceImpl implements DatabaseLogService {
     @Override
     public LogResult getLogDetail(Object id) {
         try {
-            Log log = logMapper.selectById((Long) id);
+            Log log = logMapper.selectOneById((Long) id);
             if (log != null) {
                 return convertToLogResult(log);
             }
@@ -141,7 +140,9 @@ public class DatabaseLogServiceImpl implements DatabaseLogService {
     @Override
     public Boolean deleteLogs(Object[] ids) {
         try {
-            int result = logMapper.deleteBatchIds(List.of(ids));
+            QueryWrapper queryWrapper = QueryWrapper.create();
+            queryWrapper.where(Log::getId).in(List.of(ids));
+            int result = logMapper.deleteByQuery(queryWrapper);
             log.debug("成功批量删除 {} 条数据库日志", ids.length);
             return result > 0;
         } catch (Exception e) {
@@ -154,10 +155,10 @@ public class DatabaseLogServiceImpl implements DatabaseLogService {
     public Boolean cleanExpiredLogs(Integer days) {
         try {
             LocalDateTime expireTime = LocalDateTime.now().minusDays(days);
-            LambdaQueryWrapper<Log> queryWrapper = new LambdaQueryWrapper<>();
-            queryWrapper.lt(Log::getCreatedAt, expireTime);
+            QueryWrapper queryWrapper = QueryWrapper.create();
+            queryWrapper.where(Log::getCreatedAt).lt(expireTime);
             
-            int result = logMapper.delete(queryWrapper);
+            int result = logMapper.deleteByQuery(queryWrapper);
             log.info("成功清理 {} 条过期数据库日志，过期时间: {}", result, expireTime);
             return true;
         } catch (Exception e) {

@@ -1,6 +1,6 @@
 package com.tylin.saas.system.controller;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.mybatisflex.core.paginate.Page;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.response.ApiResponse;
 import com.tylin.request.annotation.DuplicateSubmit;
@@ -16,13 +16,13 @@ import com.tylin.saas.system.service.RoleService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * <p>
@@ -38,7 +38,7 @@ import javax.validation.constraints.NotNull;
 @Validated
 public class RoleController {
 
-    @Autowired
+    @Resource
     private RoleService roleService;
 
     @Operation(summary = "创建角色", description = "创建新角色")
@@ -111,12 +111,12 @@ public class RoleController {
     @GetMapping("/page")
     @PreAuthorize("hasAuthority('role:list')")
     @OperationLog(module = "角色管理", operation = "分页查询角色", description = "分页查询角色列表")
-    public ApiResponse<IPage<RoleResult>> getRolePage(
+    public ApiResponse<Page<RoleResult>> getRolePage(
             @Parameter(description = "查询参数") RoleQueryParam param,
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "页大小", example = "10") @RequestParam(defaultValue = "10") Integer pageSize) {
         try {
-            IPage<RoleResult> result = roleService.getRolePage(param, pageNum, pageSize);
+            Page<RoleResult> result = roleService.getRolePage(param, pageNum, pageSize);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());

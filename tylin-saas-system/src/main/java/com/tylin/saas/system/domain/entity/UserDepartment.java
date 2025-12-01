@@ -1,8 +1,8 @@
 package com.tylin.saas.system.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableName;
+
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Table;
 import com.tylin.data.entity.BaseNotDeleteEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -20,7 +20,7 @@ import java.time.LocalDateTime;
  */
 @Getter
 @Setter
-@TableName("sys_user_department")
+@Table("sys_user_department")
 @Schema(description = "用户部门关联表")
 public class UserDepartment extends BaseNotDeleteEntity {
 
@@ -28,27 +28,27 @@ public class UserDepartment extends BaseNotDeleteEntity {
 
 
     @Schema(description = "用户ID")
-    @TableField("user_id")
+    @Column("user_id")
     private Long userId;
 
     @Schema(description = "部门ID")
-    @TableField("department_id")
+    @Column("department_id")
     private Long departmentId;
 
     @Schema(description = "是否主部门(0:否 1:是)")
-    @TableField("is_primary")
+    @Column("is_primary")
     private Integer isPrimary;
 
     @Schema(description = "在该部门的职位")
-    @TableField("position")
+    @Column("position")
     private String position;
 
     @Schema(description = "在部门中的角色")
-    @TableField("role_in_department")
+    @Column("role_in_department")
     private String roleInDepartment;
 
     @Schema(description = "关系状态(0:无效 1:有效)")
-    @TableField("status")
+    @Column("status")
     private Integer status;
 
 }

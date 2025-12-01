@@ -1,7 +1,6 @@
 package com.tylin.generator;
 
 import com.baomidou.mybatisplus.annotation.FieldFill;
-import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.generator.FastAutoGenerator;
 import com.baomidou.mybatisplus.generator.config.OutputFile;
 import com.baomidou.mybatisplus.generator.config.rules.NamingStrategy;
@@ -64,11 +63,11 @@ public class CodeGenerator {
                             
                             // Entity 策略配置
                             .entityBuilder()
-                            .enableLombok() // 启用Lombok
-                            .enableTableFieldAnnotation() // 启用字段注解
+                            .enableLombok()
+                            .enableTableFieldAnnotation()// 启用Lombok
                             .naming(NamingStrategy.underline_to_camel) // 数据库表字段映射到实体的命名策略
                             .columnNaming(NamingStrategy.underline_to_camel)
-                            .idType(IdType.AUTO) // 主键策略
+                            // 主键策略由底层自动处理，无需配置
                             .addTableFills(new Column("created_at", FieldFill.INSERT)) // 自动填充配置
                             .addTableFills(new Column("updated_at", FieldFill.INSERT_UPDATE))
                             .logicDeleteColumnName("is_deleted") // 逻辑删除字段名

@@ -36,3 +36,13 @@ build/
 
 ### Mac OS ###
 .DS_Store
+/.idea/.gitignore
+/.idea/encodings.xml
+/.idea/kotlinc.xml
+/.idea/misc.xml
+/logs/tylin-saas-access.log
+/logs/tylin-saas-error.log
+/logs/tylin-saas-info.log
+/logs/tylin-saas-operation.log
+/logs/tylin-saas-sql.log
+/.idea/vcs.xml

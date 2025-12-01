@@ -1,6 +1,7 @@
 package com.tylin.saas.storage.controller;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+
+import com.mybatisflex.core.paginate.Page;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.response.ApiResponse;
 import com.tylin.saas.storage.domain.param.attachment.AttachmentQueryParam;
@@ -13,13 +14,13 @@ import com.tylin.saas.storage.service.AttachmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -36,7 +37,7 @@ import java.util.List;
 @Validated
 public class AttachmentController {
 
-    @Autowired
+    @Resource
     private AttachmentService attachmentService;
 
     @Operation(summary = "更新附件信息", description = "更新附件的基本信息")
@@ -99,12 +100,12 @@ public class AttachmentController {
     @Operation(summary = "分页查询附件", description = "分页查询附件列表")
     @PostMapping("/page")
     @PreAuthorize("hasAuthority('attachment:list')")
-    public ApiResponse<IPage<AttachmentResult>> getAttachmentPage(
+    public ApiResponse<Page<AttachmentResult>> getAttachmentPage(
             @Parameter(description = "查询参数") @RequestBody AttachmentQueryParam param,
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "页大小", example = "10") @RequestParam(defaultValue = "10") Integer pageSize) {
         try {
-            IPage<AttachmentResult> result = attachmentService.getAttachmentPage(param, pageNum, pageSize);
+            Page<AttachmentResult> result = attachmentService.getAttachmentPage(param, pageNum, pageSize);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());

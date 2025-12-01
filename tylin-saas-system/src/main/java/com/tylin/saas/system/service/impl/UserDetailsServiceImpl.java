@@ -6,7 +6,7 @@ import com.tylin.saas.system.domain.security.CustomUserDetails;
 
 import com.tylin.saas.system.service.UserService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
@@ -24,13 +24,10 @@ import java.util.List;
 public class UserDetailsServiceImpl implements UserDetailsService {
 
 
-    @Autowired
-    private ApplicationContextHolder applicationContextHolder;
-
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         log.info("loadUserByUsername username:{}", username);
-        UserService userService = applicationContextHolder.getBean(UserService.class);
+        UserService userService = ApplicationContextHolder.getBean(UserService.class);
         // 根据用户名查询用户
         User user = userService.getUserByUsername(username);
         if (user == null) {

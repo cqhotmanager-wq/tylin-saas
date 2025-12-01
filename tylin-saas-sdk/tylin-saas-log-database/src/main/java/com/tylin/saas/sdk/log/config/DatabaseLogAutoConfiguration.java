@@ -2,6 +2,7 @@ package com.tylin.saas.sdk.log.config;
 
 import com.tylin.saas.sdk.log.service.DatabaseLogService;
 import com.tylin.saas.sdk.log.service.LogService;
+import org.mybatis.spring.annotation.MapperScan;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -20,6 +21,7 @@ import org.springframework.context.annotation.Configuration;
     havingValue = "database", 
     matchIfMissing = true
 )
+@MapperScan("com.tylin.saas.sdk.log.mapper")
 public class DatabaseLogAutoConfiguration {
 
     /**

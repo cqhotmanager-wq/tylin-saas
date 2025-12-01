@@ -10,13 +10,13 @@ import com.tylin.saas.storage.service.AttachmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.validation.constraints.NotNull;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * <p>
@@ -32,10 +32,10 @@ import javax.validation.constraints.NotNull;
 @Validated
 public class FileUploadController {
 
-    @Autowired
+    @Resource
     private AttachmentService attachmentService;
 
-    @Autowired
+    @Resource
     private OssProperties ossProperties;
 
     @Operation(summary = "上传单个文件", description = "上传单个文件到存储服务")

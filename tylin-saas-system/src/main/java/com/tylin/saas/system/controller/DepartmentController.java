@@ -1,6 +1,6 @@
 package com.tylin.saas.system.controller;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.mybatisflex.core.paginate.Page;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.response.ApiResponse;
 
@@ -14,13 +14,13 @@ import com.tylin.saas.system.service.DepartmentService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
-import javax.validation.Valid;
-import javax.validation.constraints.NotNull;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import java.util.List;
 
 /**
@@ -37,7 +37,7 @@ import java.util.List;
 @Validated
 public class DepartmentController {
 
-    @Autowired
+    @Resource
     private DepartmentService departmentService;
 
     @Operation(summary = "创建部门", description = "创建新部门")
@@ -110,12 +110,12 @@ public class DepartmentController {
     @PostMapping("/page")
     @PreAuthorize("hasAuthority('department:list')")
     @OperationLog(module = "组织架构管理", operation = "分页查询部门", description = "分页查询部门列表")
-    public ApiResponse<IPage<DepartmentResult>> getDepartmentPage(
+    public ApiResponse<Page<DepartmentResult>> getDepartmentPage(
             @Parameter(description = "查询参数") @RequestBody DepartmentQueryParam param,
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "页大小", example = "10") @RequestParam(defaultValue = "10") Integer pageSize) {
         try {
-            IPage<DepartmentResult> result = departmentService.getDepartmentPage(param, pageNum, pageSize);
+            Page<DepartmentResult> result = departmentService.getDepartmentPage(param, pageNum, pageSize);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());

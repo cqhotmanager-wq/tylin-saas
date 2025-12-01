@@ -11,10 +11,11 @@ public class CorsConfig implements WebMvcConfigurer {
         registry.addMapping("/**")
                 //是否发送Cookie
                 .allowCredentials(true)
-                //放行哪些原始域
-                .allowedOrigins("http://localhost:5173")
-                .allowedMethods(new String[]{"GET", "POST", "PUT", "DELETE"})
+                // Spring Boot 3.0+ 使用 allowedOriginPatterns 替代 allowedOrigins（当使用 allowCredentials 时）
+                .allowedOriginPatterns("http://localhost:5173")
+                .allowedMethods("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
                 .allowedHeaders("*")
-                .exposedHeaders("*");
+                .exposedHeaders("*")
+                .maxAge(3600); // 预检请求缓存时间（秒）
     }
 }

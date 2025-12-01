@@ -1,9 +1,8 @@
 package com.tylin.saas.storage.service.impl;
 
-import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.mybatisflex.core.query.QueryWrapper;
+import com.mybatisflex.core.paginate.Page;
+import com.mybatisflex.spring.service.impl.ServiceImpl;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.exception.ServiceException;
 import com.tylin.oss.util.OssUtil;
@@ -18,7 +17,7 @@ import com.tylin.saas.storage.domain.result.attachment.AttachmentResult;
 import com.tylin.saas.storage.domain.result.attachment.FileUploadResult;
 import com.tylin.saas.storage.mapper.AttachmentMapper;
 import com.tylin.saas.storage.service.AttachmentService;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
@@ -39,7 +38,7 @@ import java.util.List;
 public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachment> implements AttachmentService {
 
     //注入 OSS 工具类
-    @Autowired
+    @Resource
     private OssUtil ossUtil;
 
 
@@ -163,57 +162,56 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
     }
 
     @Override
-    public IPage<AttachmentResult> getAttachmentPage(AttachmentQueryParam param, Integer pageNum, Integer pageSize) {
+    public Page<AttachmentResult> getAttachmentPage(AttachmentQueryParam param, Integer pageNum, Integer pageSize) {
         // 构建查询条件
-        LambdaQueryWrapper<Attachment> queryWrapper = new LambdaQueryWrapper<>();
+        QueryWrapper queryWrapper = QueryWrapper.create();
 
         if (StringUtils.hasText(param.getFileName())) {
-            queryWrapper.like(Attachment::getFileName, param.getFileName());
+            queryWrapper.where(Attachment::getFileName).like(param.getFileName());
         }
         if (StringUtils.hasText(param.getFileExt())) {
-            queryWrapper.eq(Attachment::getFileExt, param.getFileExt());
+            queryWrapper.and(Attachment::getFileExt).eq(param.getFileExt());
         }
         if (StringUtils.hasText(param.getMimeType())) {
-            queryWrapper.like(Attachment::getMimeType, param.getMimeType());
+            queryWrapper.and(Attachment::getMimeType).like(param.getMimeType());
         }
         if (StringUtils.hasText(param.getStorageProvider())) {
-            queryWrapper.eq(Attachment::getStorageProvider, param.getStorageProvider());
+            queryWrapper.and(Attachment::getStorageProvider).eq(param.getStorageProvider());
         }
         if (StringUtils.hasText(param.getBizType())) {
-            queryWrapper.eq(Attachment::getBizType, param.getBizType());
+            queryWrapper.and(Attachment::getBizType).eq(param.getBizType());
         }
         if (param.getBizId() != null) {
-            queryWrapper.eq(Attachment::getBizId, param.getBizId());
+            queryWrapper.and(Attachment::getBizId).eq(param.getBizId());
         }
         if (param.getIsPublic() != null) {
-            queryWrapper.eq(Attachment::getIsPublic, param.getIsPublic());
+            queryWrapper.and(Attachment::getIsPublic).eq(param.getIsPublic());
         }
         if (StringUtils.hasText(param.getCreatedAtStart())) {
-            queryWrapper.ge(Attachment::getCreatedAt, param.getCreatedAtStart());
+            queryWrapper.and(Attachment::getCreatedAt).ge(param.getCreatedAtStart());
         }
         if (StringUtils.hasText(param.getCreatedAtEnd())) {
-            queryWrapper.le(Attachment::getCreatedAt, param.getCreatedAtEnd());
+            queryWrapper.and(Attachment::getCreatedAt).le(param.getCreatedAtEnd());
         }
         if (param.getFileSizeMin() != null) {
-            queryWrapper.ge(Attachment::getFileSize, param.getFileSizeMin());
+            queryWrapper.and(Attachment::getFileSize).ge(param.getFileSizeMin());
         }
         if (param.getFileSizeMax() != null) {
-            queryWrapper.le(Attachment::getFileSize, param.getFileSizeMax());
+            queryWrapper.and(Attachment::getFileSize).le(param.getFileSizeMax());
         }
 
         // 按创建时间倒序排列
-        queryWrapper.orderByDesc(Attachment::getCreatedAt);
+        queryWrapper.orderBy(Attachment::getCreatedAt, false);
 
-        // 分页查询
+        // 分页查询 - 使用 MyBatis-Flex 的 page 方法
         Page<Attachment> page = new Page<>(pageNum, pageSize);
-        IPage<Attachment> attachmentPage = this.page(page, queryWrapper);
+        Page<Attachment> attachmentPage = this.page(page, queryWrapper);
 
         // 转换为结果对象
         Page<AttachmentResult> resultPage = new Page<>(pageNum, pageSize);
-        resultPage.setTotal(attachmentPage.getTotal());
-        resultPage.setPages(attachmentPage.getPages());
-        resultPage.setCurrent(attachmentPage.getCurrent());
-        resultPage.setSize(attachmentPage.getSize());
+        resultPage.setTotalRow(attachmentPage.getTotalRow());
+        resultPage.setPageNumber(attachmentPage.getPageNumber());
+        resultPage.setPageSize(attachmentPage.getPageSize());
 
         List<AttachmentResult> attachmentResults = AttachmentConverter.toResultList(attachmentPage.getRecords());
         resultPage.setRecords(attachmentResults);
@@ -235,10 +233,10 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
 
     @Override
     public List<AttachmentResult> getAttachmentsByBiz(String bizType, Long bizId) {
-        LambdaQueryWrapper<Attachment> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Attachment::getBizType, bizType)
-                .eq(Attachment::getBizId, bizId)
-                .orderByDesc(Attachment::getCreatedAt);
+        QueryWrapper queryWrapper = QueryWrapper.create();
+        queryWrapper.where(Attachment::getBizType).eq(bizType)
+                .and(Attachment::getBizId).eq(bizId)
+                .orderBy(Attachment::getCreatedAt, false);
 
         List<Attachment> attachments = this.list(queryWrapper);
         return AttachmentConverter.toResultList(attachments);
@@ -246,8 +244,8 @@ public class AttachmentServiceImpl extends ServiceImpl<AttachmentMapper, Attachm
 
     @Override
     public Attachment getAttachmentByObjectKey(String objectKey) {
-        LambdaQueryWrapper<Attachment> queryWrapper = new LambdaQueryWrapper<>();
-        queryWrapper.eq(Attachment::getObjectKey, objectKey);
+        QueryWrapper queryWrapper = QueryWrapper.create();
+        queryWrapper.where(Attachment::getObjectKey).eq(objectKey);
         return this.getOne(queryWrapper);
     }
 

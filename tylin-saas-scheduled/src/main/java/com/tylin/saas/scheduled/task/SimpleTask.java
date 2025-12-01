@@ -2,11 +2,11 @@ package com.tylin.saas.scheduled.task;
 
 import com.tylin.scheduler.service.SimpleSchedulerService;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.stereotype.Component;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 
@@ -14,7 +14,7 @@ import java.util.concurrent.TimeUnit;
 @Component
 public class SimpleTask {
 
-    @Autowired
+    @Resource
     private SimpleSchedulerService simpleSchedulerService;
 
     @PostConstruct

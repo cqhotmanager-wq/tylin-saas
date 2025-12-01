@@ -42,9 +42,6 @@ spring:
         connection-timeout: 30000
 
 mybatis-plus:
-  global-config:
-    db-config:
-      id-type: auto
   configuration:
     db-type: mysql
     # 打印SQL语句

@@ -1,8 +1,6 @@
 package com.tylin.saas.sdk.log.service.impl;
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
-import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.tylin.common.util.SnowflakeIdUtils;
+import com.mybatisflex.core.paginate.Page;
 import com.tylin.common.util.thread.ThreadPoolManager;
 import com.tylin.saas.sdk.log.domain.ElasticsearchLog;
 import com.tylin.saas.sdk.log.domain.entity.Log;
@@ -12,12 +10,12 @@ import com.tylin.saas.sdk.log.repository.ElasticsearchLogRepository;
 import com.tylin.saas.sdk.log.service.ElasticsearchLogService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
-import org.springframework.beans.factory.annotation.Autowired;
+import jakarta.annotation.Resource;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Service;
 
-import javax.annotation.PostConstruct;
-import javax.annotation.PreDestroy;
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.concurrent.ThreadPoolExecutor;
@@ -39,13 +37,10 @@ import java.util.stream.Collectors;
 )
 public class ElasticsearchLogServiceImpl implements ElasticsearchLogService {
 
-    @Autowired
+    @Resource
     private ElasticsearchLogRepository elasticsearchLogRepository;
 
     private ThreadPoolExecutor threadPoolExecutor;
-
-    @Autowired
-    private SnowflakeIdUtils snowflakeIdUtils;
 
     @PostConstruct
     public void init() {
@@ -119,8 +114,9 @@ public class ElasticsearchLogServiceImpl implements ElasticsearchLogService {
     }
 
     @Override
-    public IPage<LogResult> getLogPage(LogQueryParam param, Integer pageNum, Integer pageSize) {
+    public Page<LogResult> getLogPage(LogQueryParam param, Integer pageNum, Integer pageSize) {
         try {
+            // 查询分页数据
             List<ElasticsearchLog> elasticsearchLogs = elasticsearchLogRepository.findLogsByMultipleConditions(
                     param.getLogType(),
                     param.getUsername(),
@@ -136,20 +132,26 @@ public class ElasticsearchLogServiceImpl implements ElasticsearchLogService {
                     .map(this::convertToLogResult)
                     .collect(Collectors.toList());
 
-            // 创建分页对象
-            IPage<LogResult> resultPage = new Page<>();
-            resultPage.setCurrent(pageNum);
-            resultPage.setSize(pageSize);
-            resultPage.setRecords(resultList);
+            // 获取总数 - 使用相同的查询条件统计总数
+            long total = countByConditions(
+                    param.getLogType(),
+                    param.getUsername(),
+                    param.getStartTime(),
+                    param.getEndTime(),
+                    param.getStatus()
+            );
 
-            // 获取总数 - 简化实现
-            long total = resultList.size();
-            resultPage.setTotal(total);
+            // 创建分页对象
+            Page<LogResult> resultPage = new Page<>(pageNum, pageSize);
+            resultPage.setTotalRow(total);
+            resultPage.setPageNumber(pageNum);
+            resultPage.setPageSize(pageSize);
+            resultPage.setRecords(resultList);
 
             return resultPage;
         } catch (Exception e) {
             log.error("分页查询 Elasticsearch 日志失败: {}", e.getMessage(), e);
-            return new Page<>();
+            return new Page<>(pageNum, pageSize);
         }
     }
 
@@ -326,9 +328,10 @@ public class ElasticsearchLogServiceImpl implements ElasticsearchLogService {
     @Override
     public long countByConditions(String logType, String username, LocalDateTime startTime, LocalDateTime endTime, String status) {
         try {
-            log.debug("统计 Elasticsearch 日志数量，条件: logType={}, username={}, startTime={}, endTime={}, status={}", 
-                    logType, username, startTime, endTime, status);
-            return 0;
+            // 使用 Repository 的 countByMultipleConditions 方法统计总数
+            return elasticsearchLogRepository.countByMultipleConditions(
+                    logType, username, startTime, endTime, status
+            );
         } catch (Exception e) {
             log.error("统计 Elasticsearch 日志数量失败: {}", e.getMessage(), e);
             return 0;
@@ -347,8 +350,7 @@ public class ElasticsearchLogServiceImpl implements ElasticsearchLogService {
         ElasticsearchLog elasticsearchLog = new ElasticsearchLog();
         BeanUtils.copyProperties(log, elasticsearchLog);
         
-        // 设置 ID
-        elasticsearchLog.setId(String.valueOf(snowflakeIdUtils.nextId()));
+        // ID 由底层自动生成，无需手动设置
         
         return elasticsearchLog;
     }

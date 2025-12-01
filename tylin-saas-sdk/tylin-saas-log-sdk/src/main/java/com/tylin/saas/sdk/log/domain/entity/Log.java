@@ -1,7 +1,8 @@
 package com.tylin.saas.sdk.log.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.*;
-import com.tylin.data.entity.BaseNotUpdateDeleteEntity;
+
+import com.mybatisflex.annotation.Table;
+import com.tylin.data.entity.BaseCreateAtEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -38,8 +39,8 @@ import lombok.Setter;
 @Schema(description = "系统日志实体")
 @Getter
 @Setter
-@TableName("sys_log")
-public class Log extends BaseNotUpdateDeleteEntity {
+@Table("sys_log")
+public class Log extends BaseCreateAtEntity {
 
     private static final long serialVersionUID = 1L;
 

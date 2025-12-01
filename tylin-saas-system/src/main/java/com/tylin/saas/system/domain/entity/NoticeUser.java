@@ -1,10 +1,13 @@
 package com.tylin.saas.system.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.*;
-import com.tylin.data.entity.BaseEntity;
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Table;
+import com.tylin.data.entity.BaseFullEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
+
+import java.time.LocalDateTime;
 
 /**
  * <p>
@@ -16,25 +19,25 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@TableName("sys_notice_user")
+@Table("sys_notice_user")
 @Schema(description = "公告用户关联表")
-public class NoticeUser extends BaseEntity {
+public class NoticeUser extends BaseFullEntity {
 
     private static final long serialVersionUID = 1L;
 
     @Schema(description = "公告ID")
-    @TableField("notice_id")
+    @Column("notice_id")
     private Long noticeId;
 
     @Schema(description = "用户ID")
-    @TableField("user_id")
+    @Column("user_id")
     private Long userId;
 
     @Schema(description = "阅读状态：0-未读,1-已读")
-    @TableField("read_status")
+    @Column("read_status")
     private Integer readStatus;
 
     @Schema(description = "阅读时间")
-    @TableField("read_time")
-    private java.time.LocalDateTime readTime;
+    @Column("read_time")
+    private LocalDateTime readTime;
 }

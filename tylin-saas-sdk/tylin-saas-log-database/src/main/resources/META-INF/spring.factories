@@ -1,2 +1,0 @@
-org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
-com.tylin.saas.sdk.log.config.DatabaseLogAutoConfiguration

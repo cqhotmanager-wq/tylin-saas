@@ -80,7 +80,7 @@ public User createUser(@RequestBody User user) {
 ### 4. 编程方式使用
 
 ```java
-@Autowired
+@Resource
 private LogService logService;
 
 // 保存日志

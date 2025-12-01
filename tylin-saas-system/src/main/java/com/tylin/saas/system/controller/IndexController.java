@@ -9,8 +9,9 @@ import com.tylin.saas.system.service.PermissionService;
 import com.tylin.saas.system.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.annotation.Resource;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -33,10 +34,10 @@ import java.util.List;
 @Slf4j
 public class IndexController {
 
-    @Autowired
+    @Resource
     private PermissionService permissionService;
     
-    @Autowired
+    @Resource
     private UserService userService;
 
     @Operation(summary = "获取用户信息和菜单权限", description = "用户登录成功后获取用户基本信息和菜单权限树")

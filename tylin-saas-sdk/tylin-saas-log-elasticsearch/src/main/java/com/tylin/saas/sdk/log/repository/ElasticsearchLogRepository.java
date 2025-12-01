@@ -213,4 +213,37 @@ public class ElasticsearchLogRepository extends ElasticsearchRepository<Elastics
         List<ElasticsearchLog> results = search(query, 1, Integer.MAX_VALUE);
         return results.size();
     }
+
+    /**
+     * 根据多条件统计日志数量
+     */
+    public long countByMultipleConditions(String logType, String username, 
+                                         LocalDateTime startTime, LocalDateTime endTime,
+                                         String status) {
+        BoolQueryBuilder query = QueryBuilders.boolQuery();
+        
+        if (logType != null && !logType.trim().isEmpty()) {
+            query.must(QueryBuilders.termQuery("logType", logType));
+        }
+        
+        if (username != null && !username.trim().isEmpty()) {
+            query.must(QueryBuilders.termQuery("username", username));
+        }
+        
+        if (startTime != null) {
+            query.must(QueryBuilders.rangeQuery("CreatedAt")
+                    .gte(startTime.format(DATE_TIME_FORMATTER)));
+        }
+        
+        if (endTime != null) {
+            query.must(QueryBuilders.rangeQuery("CreatedAt")
+                    .lte(endTime.format(DATE_TIME_FORMATTER)));
+        }
+        
+        if (status != null && !status.trim().isEmpty()) {
+            query.must(QueryBuilders.termQuery("status", status));
+        }
+        
+        return count(query);
+    }
 }

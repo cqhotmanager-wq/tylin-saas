@@ -1,11 +1,11 @@
 package com.tylin.saas.system.domain.entity;
 
-import com.baomidou.mybatisplus.annotation.TableField;
-import com.baomidou.mybatisplus.annotation.TableLogic;
-import com.baomidou.mybatisplus.annotation.TableName;
+
 import java.time.LocalDateTime;
 
-import com.tylin.data.entity.BaseEntity;
+import com.mybatisflex.annotation.Column;
+import com.mybatisflex.annotation.Table;
+import com.tylin.data.entity.BaseFullEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
 import lombok.Setter;
@@ -20,47 +20,47 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@TableName("sys_user")
+@Table("sys_user")
 @Schema(description = "系统用户表")
-public class User extends BaseEntity {
+public class User extends BaseFullEntity {
 
     private static final long serialVersionUID = 1L;
 
 
     @Schema(description = "用户名（用于登录）")
-    @TableField("username")
+    @Column("username")
     private String username;
 
     @Schema(description = "密码（加密存储）")
-    @TableField("password")
+    @Column("password")
     private String password;
 
     @Schema(description = "真实姓名")
-    @TableField("real_name")
+    @Column("real_name")
     private String realName;
 
     @Schema(description = "邮箱")
-    @TableField("email")
+    @Column("email")
     private String email;
 
     @Schema(description = "手机号")
-    @TableField("phone")
+    @Column("phone")
     private String phone;
 
     @Schema(description = "头像URL")
-    @TableField("avatar")
+    @Column("avatar")
     private String avatar;
 
     @Schema(description = "状态（0:禁用，1:正常）")
-    @TableField("status")
+    @Column("status")
     private Integer status;
 
     @Schema(description = "最后登录时间")
-    @TableField("last_login")
+    @Column("last_login")
     private LocalDateTime lastLogin;
 
     @Schema(description = "部门ID")
-    @TableField("department_id")
+    @Column("department_id")
     private Long departmentId;
 
 
