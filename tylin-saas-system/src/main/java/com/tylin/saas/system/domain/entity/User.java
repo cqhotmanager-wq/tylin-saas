@@ -32,35 +32,35 @@ public class User extends BaseFullEntity {
     private String username;
 
     @Schema(description = "密码（加密存储）")
-    @Column("password")
+    @TableField("password")
     private String password;
 
     @Schema(description = "真实姓名")
-    @Column("real_name")
+    @TableField("real_name")
     private String realName;
 
     @Schema(description = "邮箱")
-    @Column("email")
+    @TableField("email")
     private String email;
 
     @Schema(description = "手机号")
-    @Column("phone")
+    @TableField("phone")
     private String phone;
 
     @Schema(description = "头像URL")
-    @Column("avatar")
+    @TableField("avatar")
     private String avatar;
 
     @Schema(description = "状态（0:禁用，1:正常）")
-    @Column("status")
+    @TableField("status")
     private Integer status;
 
     @Schema(description = "最后登录时间")
-    @Column("last_login")
+    @TableField("last_login")
     private LocalDateTime lastLogin;
 
     @Schema(description = "部门ID")
-    @Column("department_id")
+    @TableField("department_id")
     private Long departmentId;
 
 
