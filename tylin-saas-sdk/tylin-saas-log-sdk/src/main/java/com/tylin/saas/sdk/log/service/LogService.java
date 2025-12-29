@@ -1,6 +1,6 @@
 package com.tylin.saas.sdk.log.service;
 
-import com.mybatisflex.core.paginate.Page;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tylin.saas.sdk.log.domain.entity.Log;
 import com.tylin.saas.sdk.log.domain.param.LogQueryParam;
 import com.tylin.saas.sdk.log.domain.result.LogResult;
@@ -41,7 +41,7 @@ public interface LogService {
      * @param pageSize 页大小
      * @return 日志列表
      */
-    Page<LogResult> getLogPage(LogQueryParam param, Integer pageNum, Integer pageSize);
+    IPage<LogResult> getLogPage(LogQueryParam param, Integer pageNum, Integer pageSize);
 
     /**
      * 根据ID获取日志详情

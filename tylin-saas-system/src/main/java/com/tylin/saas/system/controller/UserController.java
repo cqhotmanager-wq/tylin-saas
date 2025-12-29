@@ -1,6 +1,6 @@
 package com.tylin.saas.system.controller;
 
-import com.mybatisflex.core.paginate.Page;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.response.ApiResponse;
 import com.tylin.request.annotation.DuplicateSubmit;
@@ -108,12 +108,12 @@ public class UserController {
     @PostMapping("/page")
     @PreAuthorize("hasAuthority('user:list')")
     @OperationLog(module = "用户管理", operation = "分页查询用户", description = "分页查询用户列表")
-    public ApiResponse<Page<UserResult>> getUserPage(
+    public ApiResponse<IPage<UserResult>> getUserPage(
             @Parameter(description = "查询参数") @RequestBody UserQueryParam param,
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "页大小", example = "10") @RequestParam(defaultValue = "10") Integer pageSize) {
         try {
-            Page<UserResult> result = userService.getUserPage(param, pageNum, pageSize);
+            IPage<UserResult> result = userService.getUserPage(param, pageNum, pageSize);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());

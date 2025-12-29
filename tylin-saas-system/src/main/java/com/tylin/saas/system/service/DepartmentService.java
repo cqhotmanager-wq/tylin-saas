@@ -1,7 +1,7 @@
 package com.tylin.saas.system.service;
 
-import com.mybatisflex.core.paginate.Page;
-import com.mybatisflex.core.service.IService;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.tylin.saas.system.domain.entity.Department;
 import com.tylin.saas.system.domain.param.department.*;
 import com.tylin.saas.system.domain.result.department.DepartmentDetailResult;
@@ -60,7 +60,7 @@ public interface DepartmentService extends IService<Department>, BaseService {
      * @param pageSize 页大小
      * @return 部门列表
      */
-    Page<DepartmentResult> getDepartmentPage(DepartmentQueryParam param, Integer pageNum, Integer pageSize);
+    IPage<DepartmentResult> getDepartmentPage(DepartmentQueryParam param, Integer pageNum, Integer pageSize);
 
     /**
      * 获取部门树形结构

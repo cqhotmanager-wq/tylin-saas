@@ -1,6 +1,6 @@
 package com.tylin.saas.system.controller;
 
-import com.mybatisflex.core.paginate.Page;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.response.ApiResponse;
 
@@ -114,12 +114,12 @@ public class NoticeController {
     @PostMapping("/page")
     @PreAuthorize("hasAuthority('notice:list')")
     @OperationLog(module = "公告管理", operation = "分页查询公告", description = "分页查询公告列表")
-    public ApiResponse<Page<NoticeResult>> getNoticePage(
+    public ApiResponse<IPage<NoticeResult>> getNoticePage(
             @Parameter(description = "查询参数") @RequestBody NoticeQueryParam param,
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "页大小", example = "10") @RequestParam(defaultValue = "10") Integer pageSize) {
         try {
-            Page<NoticeResult> result = noticeService.getNoticePage(param, pageNum, pageSize);
+            IPage<NoticeResult> result = noticeService.getNoticePage(param, pageNum, pageSize);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());
@@ -163,13 +163,13 @@ public class NoticeController {
     @GetMapping("/user/{userId}")
     @PreAuthorize("hasAuthority('notice:user-list')")
     @OperationLog(module = "公告管理", operation = "获取用户公告", description = "获取用户相关的公告列表")
-    public ApiResponse<Page<NoticeResult>> getUserNotices(
+    public ApiResponse<IPage<NoticeResult>> getUserNotices(
             @Parameter(description = "用户ID", required = true)
             @PathVariable @NotNull(message = "用户ID不能为空") Long userId,
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "页大小", example = "10") @RequestParam(defaultValue = "10") Integer pageSize) {
         try {
-            Page<NoticeResult> result = noticeService.getUserNotices(userId, pageNum, pageSize);
+            IPage<NoticeResult> result = noticeService.getUserNotices(userId, pageNum, pageSize);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());

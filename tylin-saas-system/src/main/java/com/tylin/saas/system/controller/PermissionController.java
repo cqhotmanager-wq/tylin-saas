@@ -1,6 +1,6 @@
 package com.tylin.saas.system.controller;
 
-import com.mybatisflex.core.paginate.Page;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.response.ApiResponse;
 import com.tylin.request.annotation.DuplicateSubmit;
@@ -111,12 +111,12 @@ public class PermissionController {
     @GetMapping("/page")
     @PreAuthorize("hasAuthority('permission:list')")
     @OperationLog(module = "权限管理", operation = "分页查询权限", description = "分页查询权限列表")
-    public ApiResponse<Page<PermissionResult>> getPermissionPage(
+    public ApiResponse<IPage<PermissionResult>> getPermissionPage(
             @Parameter(description = "查询参数") PermissionQueryParam param,
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "页大小", example = "10") @RequestParam(defaultValue = "10") Integer pageSize) {
         try {
-            Page<PermissionResult> result = permissionService.getPermissionPage(param, pageNum, pageSize);
+            IPage<PermissionResult> result = permissionService.getPermissionPage(param, pageNum, pageSize);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());

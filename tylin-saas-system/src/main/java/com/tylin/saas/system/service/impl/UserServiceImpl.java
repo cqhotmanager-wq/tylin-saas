@@ -1,8 +1,9 @@
 package com.tylin.saas.system.service.impl;
 
-import com.mybatisflex.core.query.QueryWrapper;
-import com.mybatisflex.core.paginate.Page;
-import com.mybatisflex.spring.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.exception.ServiceException;
 import com.tylin.common.exception.user.UserEmailExistsException;
@@ -188,44 +189,44 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     }
 
     @Override
-    public Page<UserResult> getUserPage(UserQueryParam param, Integer pageNum, Integer pageSize) {
-        // 构建查询条件 - 使用 MyBatis-Flex 的 QueryWrapper API
-        QueryWrapper queryWrapper = QueryWrapper.create();
+    public IPage<UserResult> getUserPage(UserQueryParam param, Integer pageNum, Integer pageSize) {
+        // 构建查询条件 - 使用 MyBatis-Plus 的 LambdaQueryWrapper API
+        LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
 
         if (StringUtils.hasText(param.getUsername())) {
-            queryWrapper.where(User::getUsername).like(param.getUsername());
+            queryWrapper.like(User::getUsername, param.getUsername());
         }
         if (StringUtils.hasText(param.getRealName())) {
-            queryWrapper.and(User::getRealName).like(param.getRealName());
+            queryWrapper.like(User::getRealName, param.getRealName());
         }
         if (StringUtils.hasText(param.getEmail())) {
-            queryWrapper.and(User::getEmail).like(param.getEmail());
+            queryWrapper.like(User::getEmail, param.getEmail());
         }
         if (StringUtils.hasText(param.getPhone())) {
-            queryWrapper.and(User::getPhone).like(param.getPhone());
+            queryWrapper.like(User::getPhone, param.getPhone());
         }
         if (param.getStatus() != null) {
-            queryWrapper.and(User::getStatus).eq(param.getStatus());
+            queryWrapper.eq(User::getStatus, param.getStatus());
         }
         if (StringUtils.hasText(param.getCreatedAtStart())) {
-            queryWrapper.and(User::getCreatedAt).ge(param.getCreatedAtStart());
+            queryWrapper.ge(User::getCreatedAt, param.getCreatedAtStart());
         }
         if (StringUtils.hasText(param.getCreatedAtEnd())) {
-            queryWrapper.and(User::getCreatedAt).le(param.getCreatedAtEnd());
+            queryWrapper.le(User::getCreatedAt, param.getCreatedAtEnd());
         }
 
         // 按创建时间倒序排列
-        queryWrapper.orderBy(User::getCreatedAt, false);
+        queryWrapper.orderByDesc(User::getCreatedAt);
 
-        // 分页查询 - 使用 MyBatis-Flex 的 page 方法
+        // 分页查询 - 使用 MyBatis-Plus 的 page 方法
         Page<User> page = new Page<>(pageNum, pageSize);
-        Page<User> userPage = this.page(page, queryWrapper);
+        IPage<User> userPage = this.page(page, queryWrapper);
 
         // 转换为结果对象
         Page<UserResult> resultPage = new Page<>(pageNum, pageSize);
-        resultPage.setTotalRow(userPage.getTotalRow());
-        resultPage.setPageNumber(userPage.getPageNumber());
-        resultPage.setPageSize(userPage.getPageSize());
+        resultPage.setTotal(userPage.getTotal());
+        resultPage.setCurrent(userPage.getCurrent());
+        resultPage.setSize(userPage.getSize());
 
         List<UserResult> userResults = UserConverter.toResultList(userPage.getRecords());
         resultPage.setRecords(userResults);
@@ -235,29 +236,29 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     @Override
     public User getUserByUsername(String username) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(User::getUsername).eq(username);
+        LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(User::getUsername, username);
         return this.getOne(queryWrapper);
     }
 
     @Override
     public Boolean existsByUsername(String username) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(User::getUsername).eq(username);
+        LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(User::getUsername, username);
         return this.count(queryWrapper) > 0;
     }
 
     @Override
     public Boolean existsByEmail(String email) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(User::getEmail).eq(email);
+        LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(User::getEmail, email);
         return this.count(queryWrapper) > 0;
     }
 
     @Override
     public Boolean existsByPhone(String phone) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(User::getPhone).eq(phone);
+        LambdaQueryWrapper<User> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(User::getPhone, phone);
         return this.count(queryWrapper) > 0;
     }
 
@@ -289,9 +290,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
 
     @Override
     public Long[] getUserRoles(Long userId) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(UserRole::getUserId).eq(userId);
-        List<UserRole> userRoles = userRoleMapper.selectListByQuery(queryWrapper);
+        LambdaQueryWrapper<UserRole> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(UserRole::getUserId, userId);
+        List<UserRole> userRoles = userRoleMapper.selectList(queryWrapper);
         
         return userRoles.stream()
                 .map(UserRole::getRoleId)
@@ -301,11 +302,11 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean removeUserRole(Long userId, Long roleId) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(UserRole::getUserId).eq(userId)
-                   .and(UserRole::getRoleId).eq(roleId);
+        LambdaQueryWrapper<UserRole> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(UserRole::getUserId, userId)
+                   .eq(UserRole::getRoleId, roleId);
         
-        return userRoleMapper.deleteByQuery(queryWrapper) > 0;
+        return userRoleMapper.delete(queryWrapper) > 0;
     }
 
     /**
@@ -313,9 +314,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
      */
     private void assignRoles(Long userId, Long[] roleIds) {
         // 删除原有角色
-        QueryWrapper deleteWrapper = QueryWrapper.create();
-        deleteWrapper.where(UserRole::getUserId).eq(userId);
-        userRoleMapper.deleteByQuery(deleteWrapper);
+        LambdaQueryWrapper<UserRole> deleteWrapper = new LambdaQueryWrapper<>();
+        deleteWrapper.eq(UserRole::getUserId, userId);
+        userRoleMapper.delete(deleteWrapper);
         
         // 添加新角色
         if (roleIds != null && roleIds.length > 0) {
@@ -333,9 +334,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
     @Override
     public List<String> getUserRoleCode(Long userId) {
         // 查询用户角色关联
-        QueryWrapper userRoleWrapper = QueryWrapper.create();
-        userRoleWrapper.where(UserRole::getUserId).eq(userId);
-        List<UserRole> userRoles = userRoleMapper.selectListByQuery(userRoleWrapper);
+        LambdaQueryWrapper<UserRole> userRoleWrapper = new LambdaQueryWrapper<>();
+        userRoleWrapper.eq(UserRole::getUserId, userId);
+        List<UserRole> userRoles = userRoleMapper.selectList(userRoleWrapper);
 
         if (userRoles.isEmpty()) {
             return List.of();
@@ -347,10 +348,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 .collect(Collectors.toList());
 
         // 查询角色信息
-        QueryWrapper roleWrapper = QueryWrapper.create();
-        roleWrapper.where(Role::getId).in(roleIds)
-                .and(Role::getStatus).eq(1); // 只查询启用状态的角色
-        List<Role> roles = roleMapper.selectListByQuery(roleWrapper);
+        LambdaQueryWrapper<Role> roleWrapper = new LambdaQueryWrapper<>();
+        roleWrapper.in(Role::getId, roleIds)
+                .eq(Role::getStatus, 1); // 只查询启用状态的角色
+        List<Role> roles = roleMapper.selectList(roleWrapper);
 
         return roles.stream()
                 .map(Role::getRoleCode)
@@ -366,10 +367,10 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
         }
 
         // 根据角色编码查询角色ID
-        QueryWrapper roleWrapper = QueryWrapper.create();
-        roleWrapper.where(Role::getRoleCode).in(roles)
-                .and(Role::getStatus).eq(1);
-        List<Role> roleList = roleMapper.selectListByQuery(roleWrapper);
+        LambdaQueryWrapper<Role> roleWrapper = new LambdaQueryWrapper<>();
+        roleWrapper.in(Role::getRoleCode, roles)
+                .eq(Role::getStatus, 1);
+        List<Role> roleList = roleMapper.selectList(roleWrapper);
 
         if (roleList.isEmpty()) {
             return List.of();
@@ -380,9 +381,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 .collect(Collectors.toList());
 
         // 查询角色权限关联
-        QueryWrapper rolePermissionWrapper = QueryWrapper.create();
-        rolePermissionWrapper.where(RolePermission::getRoleId).in(roleIds);
-        List<RolePermission> rolePermissions = rolePermissionMapper.selectListByQuery(rolePermissionWrapper);
+        LambdaQueryWrapper<RolePermission> rolePermissionWrapper = new LambdaQueryWrapper<>();
+        rolePermissionWrapper.in(RolePermission::getRoleId, roleIds);
+        List<RolePermission> rolePermissions = rolePermissionMapper.selectList(rolePermissionWrapper);
 
         if (rolePermissions.isEmpty()) {
             return List.of();
@@ -395,9 +396,9 @@ public class UserServiceImpl extends ServiceImpl<UserMapper, User> implements Us
                 .collect(Collectors.toList());
 
         // 查询权限信息获取权限编码
-        QueryWrapper permissionWrapper = QueryWrapper.create();
-        permissionWrapper.where(Permission::getId).in(permissionIds);
-        List<Permission> permissions = permissionMapper.selectListByQuery(permissionWrapper);
+        LambdaQueryWrapper<Permission> permissionWrapper = new LambdaQueryWrapper<>();
+        permissionWrapper.in(Permission::getId, permissionIds);
+        List<Permission> permissions = permissionMapper.selectList(permissionWrapper);
 
         return permissions.stream()
                 .map(Permission::getPermCode)

@@ -1,8 +1,9 @@
 package com.tylin.saas.system.service.impl;
 
-import com.mybatisflex.core.query.QueryWrapper;
-import com.mybatisflex.core.paginate.Page;
-import com.mybatisflex.spring.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.exception.ServiceException;
 import com.tylin.saas.system.domain.converter.DepartmentConverter;
@@ -98,8 +99,8 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
         }
 
         // 检查是否有子部门
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(Department::getParentId).eq(id);
+        LambdaQueryWrapper<Department> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Department::getParentId, id);
         long childCount = this.count(queryWrapper);
         if (childCount > 0) {
             throw new ServiceException("该部门下存在子部门，无法删除", HttpStatus.ERROR);
@@ -120,45 +121,45 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
     }
 
     @Override
-    public Page<DepartmentResult> getDepartmentPage(DepartmentQueryParam param, Integer pageNum, Integer pageSize) {
+    public IPage<DepartmentResult> getDepartmentPage(DepartmentQueryParam param, Integer pageNum, Integer pageSize) {
         // 构建查询条件
-        QueryWrapper queryWrapper = QueryWrapper.create();
+        LambdaQueryWrapper<Department> queryWrapper = new LambdaQueryWrapper<>();
 
         if (StringUtils.hasText(param.getDepartmentName())) {
-            queryWrapper.where(Department::getDepartmentName).like(param.getDepartmentName());
+            queryWrapper.like(Department::getDepartmentName, param.getDepartmentName());
         }
         if (StringUtils.hasText(param.getDepartmentCode())) {
-            queryWrapper.and(Department::getDepartmentCode).like(param.getDepartmentCode());
+            queryWrapper.like(Department::getDepartmentCode, param.getDepartmentCode());
         }
         if (param.getDepartmentType() != null) {
-            queryWrapper.and(Department::getDepartmentType).eq(param.getDepartmentType());
+            queryWrapper.eq(Department::getDepartmentType, param.getDepartmentType());
         }
         if (param.getParentId() != null) {
-            queryWrapper.and(Department::getParentId).eq(param.getParentId());
+            queryWrapper.eq(Department::getParentId, param.getParentId());
         }
         if (param.getStatus() != null) {
-            queryWrapper.and(Department::getStatus).eq(param.getStatus());
+            queryWrapper.eq(Department::getStatus, param.getStatus());
         }
         if (StringUtils.hasText(param.getCreatedAtStart())) {
-            queryWrapper.and(Department::getCreatedAt).ge(param.getCreatedAtStart());
+            queryWrapper.ge(Department::getCreatedAt, param.getCreatedAtStart());
         }
         if (StringUtils.hasText(param.getCreatedAtEnd())) {
-            queryWrapper.and(Department::getCreatedAt).le(param.getCreatedAtEnd());
+            queryWrapper.le(Department::getCreatedAt, param.getCreatedAtEnd());
         }
 
         // 按排序和创建时间排序
-        queryWrapper.orderBy(Department::getSortOrder, true)
-                   .orderBy(Department::getCreatedAt, false);
+        queryWrapper.orderByAsc(Department::getSortOrder)
+                   .orderByDesc(Department::getCreatedAt);
 
-        // 分页查询 - 使用 MyBatis-Flex 的 page 方法
+        // 分页查询 - 使用 MyBatis-Plus 的 page 方法
         Page<Department> page = new Page<>(pageNum, pageSize);
-        Page<Department> departmentPage = this.page(page, queryWrapper);
+        IPage<Department> departmentPage = this.page(page, queryWrapper);
 
         // 转换为结果对象
         Page<DepartmentResult> resultPage = new Page<>(pageNum, pageSize);
-        resultPage.setTotalRow(departmentPage.getTotalRow());
-        resultPage.setPageNumber(departmentPage.getPageNumber());
-        resultPage.setPageSize(departmentPage.getPageSize());
+        resultPage.setTotal(departmentPage.getTotal());
+        resultPage.setCurrent(departmentPage.getCurrent());
+        resultPage.setSize(departmentPage.getSize());
 
         List<DepartmentResult> departmentResults = DepartmentConverter.toResultList(departmentPage.getRecords());
         resultPage.setRecords(departmentResults);
@@ -169,10 +170,10 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
     @Override
     public List<DepartmentResult> getDepartmentTree() {
         // 查询所有启用的部门
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(Department::getStatus).eq(1)
-                   .orderBy(Department::getSortOrder, true)
-                   .orderBy(Department::getCreatedAt, true);
+        LambdaQueryWrapper<Department> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Department::getStatus, 1)
+                   .orderByAsc(Department::getSortOrder)
+                   .orderByAsc(Department::getCreatedAt);
         
         List<Department> allDepartments = this.list(queryWrapper);
         
@@ -185,10 +186,10 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
 
     @Override
     public List<DepartmentSimpleResult> getChildrenDepartments(Long parentId) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(Department::getParentId).eq(parentId)
-                   .and(Department::getStatus).eq(1)
-                   .orderBy(Department::getSortOrder, true);
+        LambdaQueryWrapper<Department> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Department::getParentId, parentId)
+                   .eq(Department::getStatus, 1)
+                   .orderByAsc(Department::getSortOrder);
         
         List<Department> children = this.list(queryWrapper);
         return DepartmentConverter.toSimpleResultList(children);
@@ -196,16 +197,16 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
 
     @Override
     public Boolean existsByDepartmentCode(String departmentCode) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(Department::getDepartmentCode).eq(departmentCode);
+        LambdaQueryWrapper<Department> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Department::getDepartmentCode, departmentCode);
         return this.count(queryWrapper) > 0;
     }
 
     @Override
     public Boolean existsByDepartmentCode(String departmentCode, Long excludeId) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(Department::getDepartmentCode).eq(departmentCode)
-                   .and(Department::getId).ne(excludeId);
+        LambdaQueryWrapper<Department> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Department::getDepartmentCode, departmentCode)
+                   .ne(Department::getId, excludeId);
         return this.count(queryWrapper) > 0;
     }
 
@@ -223,9 +224,9 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
 
     @Override
     public List<DepartmentSimpleResult> getAllEnabledDepartments() {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(Department::getStatus).eq(1)
-                   .orderBy(Department::getSortOrder, true);
+        LambdaQueryWrapper<Department> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Department::getStatus, 1)
+                   .orderByAsc(Department::getSortOrder);
         
         List<Department> departments = this.list(queryWrapper);
         return DepartmentConverter.toSimpleResultList(departments);
@@ -264,8 +265,10 @@ public class DepartmentServiceImpl extends ServiceImpl<DepartmentMapper, Departm
                 (parentId != null && parentId.equals(department.getParentId()))) {
                 
                 // 递归查找子部门
-                // List<DepartmentResult> children = buildTree(allDepartments, department.getId());
-                // 这里可以设置children属性，如果需要的话
+                List<DepartmentResult> children = buildTree(allDepartments, department.getId());
+                if (!children.isEmpty()) {
+                    department.setChildren(children);
+                }
                 
                 tree.add(department);
             }

@@ -1,7 +1,7 @@
 package com.tylin.saas.storage.service;
 
-import com.mybatisflex.core.paginate.Page;
-import com.mybatisflex.core.service.IService;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.tylin.saas.storage.domain.entity.Attachment;
 import com.tylin.saas.storage.domain.param.attachment.AttachmentQueryParam;
 import com.tylin.saas.storage.domain.param.attachment.AttachmentStatusParam;
@@ -65,7 +65,7 @@ public interface AttachmentService extends IService<Attachment> {
      * @param pageSize 页大小
      * @return 附件列表
      */
-    Page<AttachmentResult> getAttachmentPage(AttachmentQueryParam param, Integer pageNum, Integer pageSize);
+    IPage<AttachmentResult> getAttachmentPage(AttachmentQueryParam param, Integer pageNum, Integer pageSize);
 
     /**
      * 修改附件公开状态

@@ -1,6 +1,6 @@
 package com.tylin.saas.system.controller;
 
-import com.mybatisflex.core.paginate.Page;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.response.ApiResponse;
 
@@ -110,12 +110,12 @@ public class DepartmentController {
     @PostMapping("/page")
     @PreAuthorize("hasAuthority('department:list')")
     @OperationLog(module = "组织架构管理", operation = "分页查询部门", description = "分页查询部门列表")
-    public ApiResponse<Page<DepartmentResult>> getDepartmentPage(
+    public ApiResponse<IPage<DepartmentResult>> getDepartmentPage(
             @Parameter(description = "查询参数") @RequestBody DepartmentQueryParam param,
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "页大小", example = "10") @RequestParam(defaultValue = "10") Integer pageSize) {
         try {
-            Page<DepartmentResult> result = departmentService.getDepartmentPage(param, pageNum, pageSize);
+            IPage<DepartmentResult> result = departmentService.getDepartmentPage(param, pageNum, pageSize);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());

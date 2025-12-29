@@ -1,8 +1,9 @@
 package com.tylin.saas.system.service.impl;
 
-import com.mybatisflex.core.query.QueryWrapper;
-import com.mybatisflex.core.paginate.Page;
-import com.mybatisflex.spring.service.impl.ServiceImpl;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.context.ApplicationContextHolder;
 import com.tylin.common.exception.ServiceException;
@@ -128,44 +129,44 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
     }
 
     @Override
-    public Page<PermissionResult> getPermissionPage(PermissionQueryParam param, Integer pageNum, Integer pageSize) {
+    public IPage<PermissionResult> getPermissionPage(PermissionQueryParam param, Integer pageNum, Integer pageSize) {
         // 构建查询条件
-        QueryWrapper queryWrapper = QueryWrapper.create();
+        LambdaQueryWrapper<Permission> queryWrapper = new LambdaQueryWrapper<>();
         
         if (StringUtils.hasText(param.getPermCode())) {
-            queryWrapper.where(Permission::getPermCode).like(param.getPermCode());
+            queryWrapper.like(Permission::getPermCode, param.getPermCode());
         }
         if (StringUtils.hasText(param.getPermName())) {
-            queryWrapper.and(Permission::getPermName).like(param.getPermName());
+            queryWrapper.like(Permission::getPermName, param.getPermName());
         }
         if (StringUtils.hasText(param.getModule())) {
-            queryWrapper.and(Permission::getModule).like(param.getModule());
+            queryWrapper.like(Permission::getModule, param.getModule());
         }
         if (param.getType() != null) {
-            queryWrapper.and(Permission::getType).eq(param.getType());
+            queryWrapper.eq(Permission::getType, param.getType());
         }
         if (param.getParentId() != null) {
-            queryWrapper.and(Permission::getParentId).eq(param.getParentId());
+            queryWrapper.eq(Permission::getParentId, param.getParentId());
         }
         if (StringUtils.hasText(param.getCreatedAtStart())) {
-            queryWrapper.and(Permission::getCreatedAt).ge(param.getCreatedAtStart());
+            queryWrapper.ge(Permission::getCreatedAt, param.getCreatedAtStart());
         }
         if (StringUtils.hasText(param.getCreatedAtEnd())) {
-            queryWrapper.and(Permission::getCreatedAt).le(param.getCreatedAtEnd());
+            queryWrapper.le(Permission::getCreatedAt, param.getCreatedAtEnd());
         }
         
         // 按排序号和创建时间排序
-        queryWrapper.orderBy(Permission::getSort, true).orderBy(Permission::getCreatedAt, false);
+        queryWrapper.orderByAsc(Permission::getSort).orderByDesc(Permission::getCreatedAt);
         
-        // 分页查询 - 使用 MyBatis-Flex 的 page 方法
+        // 分页查询 - 使用 MyBatis-Plus 的 page 方法
         Page<Permission> page = new Page<>(pageNum, pageSize);
-        Page<Permission> permissionPage = this.page(page, queryWrapper);
+        IPage<Permission> permissionPage = this.page(page, queryWrapper);
         
         // 转换为结果对象
         Page<PermissionResult> resultPage = new Page<>(pageNum, pageSize);
-        resultPage.setTotalRow(permissionPage.getTotalRow());
-        resultPage.setPageNumber(permissionPage.getPageNumber());
-        resultPage.setPageSize(permissionPage.getPageSize());
+        resultPage.setTotal(permissionPage.getTotal());
+        resultPage.setCurrent(permissionPage.getCurrent());
+        resultPage.setSize(permissionPage.getSize());
         
         List<PermissionResult> permissionResults = PermissionConverter.toResultList(permissionPage.getRecords());
         
@@ -176,22 +177,22 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
 
     @Override
     public Permission getPermissionByCode(String permCode) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(Permission::getPermCode).eq(permCode);
+        LambdaQueryWrapper<Permission> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Permission::getPermCode, permCode);
         return this.getOne(queryWrapper);
     }
 
     @Override
     public Boolean existsByPermCode(String permCode) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(Permission::getPermCode).eq(permCode);
+        LambdaQueryWrapper<Permission> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Permission::getPermCode, permCode);
         return this.count(queryWrapper) > 0;
     }
 
     @Override
     public Boolean existsByPermName(String permName) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(Permission::getPermName).eq(permName);
+        LambdaQueryWrapper<Permission> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Permission::getPermName, permName);
         return this.count(queryWrapper) > 0;
     }
 
@@ -209,9 +210,9 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
 
     @Override
     public List<PermissionResult> getPermissionsByParentId(Long parentId) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(Permission::getParentId).eq(parentId);
-        queryWrapper.orderBy(Permission::getSort, true);
+        LambdaQueryWrapper<Permission> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Permission::getParentId, parentId);
+        queryWrapper.orderByAsc(Permission::getSort);
         
         List<Permission> permissions = this.list(queryWrapper);
         
@@ -220,9 +221,9 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
 
     @Override
     public List<PermissionResult> getPermissionsByModule(String module) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(Permission::getModule).eq(module);
-        queryWrapper.orderBy(Permission::getSort, true);
+        LambdaQueryWrapper<Permission> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Permission::getModule, module);
+        queryWrapper.orderByAsc(Permission::getSort);
         
         List<Permission> permissions = this.list(queryWrapper);
         
@@ -231,9 +232,9 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
 
     @Override
     public List<PermissionResult> getPermissionsByType(Integer type) {
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(Permission::getType).eq(type);
-        queryWrapper.orderBy(Permission::getSort, true);
+        LambdaQueryWrapper<Permission> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.eq(Permission::getType, type);
+        queryWrapper.orderByAsc(Permission::getSort);
         
         List<Permission> permissions = this.list(queryWrapper);
         
@@ -251,10 +252,10 @@ public class PermissionServiceImpl extends ServiceImpl<PermissionMapper, Permiss
         }
         
         // 根据权限编码查询权限信息，只查询菜单类型的权限
-        QueryWrapper queryWrapper = QueryWrapper.create();
-        queryWrapper.where(Permission::getPermCode).in(userPermissions)
-                .and(Permission::getType).eq(1) // 1表示菜单类型
-                .orderBy(Permission::getSort, true);
+        LambdaQueryWrapper<Permission> queryWrapper = new LambdaQueryWrapper<>();
+        queryWrapper.in(Permission::getPermCode, userPermissions)
+                .eq(Permission::getType, 1) // 1表示菜单类型
+                .orderByAsc(Permission::getSort);
         
         List<Permission> permissions = this.list(queryWrapper);
         

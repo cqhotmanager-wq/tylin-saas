@@ -1,6 +1,6 @@
 package com.tylin.saas.system.controller;
 
-import com.mybatisflex.core.paginate.Page;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.tylin.common.constant.HttpStatus;
 import com.tylin.common.response.ApiResponse;
 import com.tylin.saas.sdk.log.annotation.OperationLog;
@@ -46,12 +46,12 @@ public class LogController {
     @PostMapping("/page")
     @PreAuthorize("hasAuthority('log:list')")
     @OperationLog(module = "系统日志管理", operation = "分页查询日志", description = "根据条件分页查询系统日志")
-    public ApiResponse<Page<LogResult>> getLogPage(
+    public ApiResponse<IPage<LogResult>> getLogPage(
             @Parameter(description = "查询参数") @RequestBody LogQueryParam param,
             @Parameter(description = "页码", example = "1") @RequestParam(defaultValue = "1") Integer pageNum,
             @Parameter(description = "页大小", example = "10") @RequestParam(defaultValue = "10") Integer pageSize) {
         try {
-            Page<LogResult> result = logService.getLogPage(param, pageNum, pageSize);
+            IPage<LogResult> result = logService.getLogPage(param, pageNum, pageSize);
             return ApiResponse.success(result);
         } catch (Exception e) {
             return ApiResponse.error(HttpStatus.BAD_REQUEST, e.getMessage());

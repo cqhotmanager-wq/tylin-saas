@@ -6,7 +6,7 @@ import com.tylin.saas.system.domain.security.CustomUserDetails;
 
 import com.tylin.saas.system.service.UserService;
 import lombok.extern.slf4j.Slf4j;
-import jakarta.annotation.Resource;
+
 
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;

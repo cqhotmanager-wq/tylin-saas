@@ -1,7 +1,7 @@
 package com.tylin.saas.system.service;
 
-import com.mybatisflex.core.paginate.Page;
-import com.mybatisflex.core.service.IService;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.tylin.saas.system.domain.entity.Notice;
 import com.tylin.saas.system.domain.param.notice.NoticeCreateParam;
 import com.tylin.saas.system.domain.param.notice.NoticeQueryParam;
@@ -63,7 +63,7 @@ public interface NoticeService extends IService<Notice>, BaseService {
      * @param pageSize 页大小
      * @return 公告列表
      */
-    Page<NoticeResult> getNoticePage(NoticeQueryParam param, Integer pageNum, Integer pageSize);
+    IPage<NoticeResult> getNoticePage(NoticeQueryParam param, Integer pageNum, Integer pageSize);
 
     /**
      * 更新公告状态
@@ -89,7 +89,7 @@ public interface NoticeService extends IService<Notice>, BaseService {
      * @param pageSize 页大小
      * @return 用户公告列表
      */
-    Page<NoticeResult> getUserNotices(Long userId, Integer pageNum, Integer pageSize);
+    IPage<NoticeResult> getUserNotices(Long userId, Integer pageNum, Integer pageSize);
 
     /**
      * 标记公告为已读

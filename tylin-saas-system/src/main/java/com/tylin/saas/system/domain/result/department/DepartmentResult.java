@@ -5,6 +5,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Data
 @Schema(description = "部门结果基类")
@@ -50,4 +51,7 @@ public class DepartmentResult implements Serializable {
 
     @Schema(description = "更新时间", example = "2024-01-01 10:00:00")
     private LocalDateTime updatedAt;
+
+    @Schema(description = "子部门列表")
+    private List<DepartmentResult> children;
 }

@@ -1,6 +1,7 @@
 package com.tylin.saas.sdk.log.service.impl;
 
-import com.mybatisflex.core.paginate.Page;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.tylin.common.util.thread.ThreadPoolManager;
 import com.tylin.saas.sdk.log.domain.ElasticsearchLog;
 import com.tylin.saas.sdk.log.domain.entity.Log;
@@ -114,7 +115,7 @@ public class ElasticsearchLogServiceImpl implements ElasticsearchLogService {
     }
 
     @Override
-    public Page<LogResult> getLogPage(LogQueryParam param, Integer pageNum, Integer pageSize) {
+    public IPage<LogResult> getLogPage(LogQueryParam param, Integer pageNum, Integer pageSize) {
         try {
             // 查询分页数据
             List<ElasticsearchLog> elasticsearchLogs = elasticsearchLogRepository.findLogsByMultipleConditions(
@@ -143,9 +144,9 @@ public class ElasticsearchLogServiceImpl implements ElasticsearchLogService {
 
             // 创建分页对象
             Page<LogResult> resultPage = new Page<>(pageNum, pageSize);
-            resultPage.setTotalRow(total);
-            resultPage.setPageNumber(pageNum);
-            resultPage.setPageSize(pageSize);
+            resultPage.setTotal(total);
+            resultPage.setCurrent(pageNum);
+            resultPage.setSize(pageSize);
             resultPage.setRecords(resultList);
 
             return resultPage;

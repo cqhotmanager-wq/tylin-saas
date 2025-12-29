@@ -1,7 +1,7 @@
 package com.tylin.saas.sdk.log.domain.entity;
 
 
-import com.mybatisflex.annotation.Table;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.tylin.data.entity.BaseCreateAtEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -39,7 +39,7 @@ import lombok.Setter;
 @Schema(description = "系统日志实体")
 @Getter
 @Setter
-@Table("sys_log")
+@TableName("sys_log")
 public class Log extends BaseCreateAtEntity {
 
     private static final long serialVersionUID = 1L;

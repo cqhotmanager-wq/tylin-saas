@@ -1,7 +1,7 @@
 package com.tylin.saas.system.service;
 
-import com.mybatisflex.core.paginate.Page;
-import com.mybatisflex.core.service.IService;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.service.IService;
 import com.tylin.saas.system.domain.entity.User;
 import com.tylin.saas.system.domain.param.user.*;
 import com.tylin.saas.system.domain.result.user.UserDetailResult;
@@ -59,7 +59,7 @@ public interface UserService extends IService<User>, BaseService {
      * @param pageSize 页大小
      * @return 用户列表
      */
-    Page<UserResult> getUserPage(UserQueryParam param, Integer pageNum, Integer pageSize);
+    IPage<UserResult> getUserPage(UserQueryParam param, Integer pageNum, Integer pageSize);
 
     /**
      * 根据用户名获取用户

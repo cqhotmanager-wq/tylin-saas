@@ -3,8 +3,8 @@ package com.tylin.saas.system.domain.entity;
 
 import java.time.LocalDateTime;
 
-import com.mybatisflex.annotation.Column;
-import com.mybatisflex.annotation.Table;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableName;
 import com.tylin.data.entity.BaseFullEntity;
 import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Getter;
@@ -20,7 +20,7 @@ import lombok.Setter;
  */
 @Getter
 @Setter
-@Table("sys_user")
+@TableName("sys_user")
 @Schema(description = "系统用户表")
 public class User extends BaseFullEntity {
 
@@ -28,7 +28,7 @@ public class User extends BaseFullEntity {
 
 
     @Schema(description = "用户名（用于登录）")
-    @Column("username")
+    @TableField("username")
     private String username;
 
     @Schema(description = "密码（加密存储）")
